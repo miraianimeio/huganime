@@ -85,12 +85,12 @@ const hasFilters = (state) => FIELDS.some((key) => key !== "sort" && state[key])
    AniList request
    --------------------------------------------------------------- */
 const QUERY = `
-  query ($page: Int, $perPage: Int, $search: String, $genre: String, $country: CountryCode,
+  query ($page: Int, $perPage: Int, $adult: Boolean, $search: String, $genre: String, $country: CountryCode,
          $season: MediaSeason, $year: Int, $format: MediaFormat, $status: MediaStatus,
          $minScore: Int, $minPop: Int, $sort: [MediaSort]) {
     Page(page: $page, perPage: $perPage) {
       pageInfo { total lastPage currentPage }
-      media(type: ANIME, isAdult: false, search: $search, genre: $genre, countryOfOrigin: $country,
+      media(type: ANIME, isAdult: $adult, search: $search, genre: $genre, countryOfOrigin: $country,
             season: $season, seasonYear: $year, format: $format, status: $status,
             averageScore_greater: $minScore, popularity_greater: $minPop, sort: $sort) {
         id
@@ -140,9 +140,15 @@ async function request(variables, signal) {
   throw new Error("AniList rate limit: too many requests, wait a minute and try again");
 }
 
+function adultOn() {
+  try { return localStorage.getItem("huganime-adult") === "1"; } catch { return false; }
+}
+
 function toVariables(state, extra = {}) {
   const defaultSort = state.keyword ? "SEARCH_MATCH" : "POPULARITY_DESC";
   const all = {
+    // adult toggle (shared with the navbar search): off = only non-adult; on = no filter
+    adult: adultOn() ? null : false,
     search: state.keyword,
     genre: state.genre,
     country: state.country,
@@ -156,7 +162,7 @@ function toVariables(state, extra = {}) {
     ...extra
   };
   // leave out empty values instead of sending null
-  return Object.fromEntries(Object.entries(all).filter(([, v]) => v !== undefined && v !== null && v !== ""));
+  return Object.fromEntries(Object.entries(all).filter(([k, v]) => k === "adult" ? v === false : v !== undefined && v !== null && v !== ""));
 }
 
 /* ---------------------------------------------------------------
@@ -417,7 +423,7 @@ async function loadTop(state) {
   try {
     const filtered = hasFilters({ ...state, sort: "" });
     const page = await request(
-      toVariables({ ...state, sort: "SCORE_DESC" }, { page: 1, perPage: TOP_COUNT, minPop: filtered ? null : 30000 })
+      toVariables({ ...state, sort: "SCORE_DESC" }, { page: 1, perPage: TOP_COUNT, minPop: filtered ? null : 30000, adult: false })
     );
     if (key !== topKey) return;
     const items = page.media || [];

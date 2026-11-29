@@ -6,12 +6,14 @@
   const DEBOUNCE_MS = 350;
   const HISTORY_KEY = "huganime-history";
   const HISTORY_MAX = 20;
+  const ADULT_KEY = "huganime-adult";
 
   const QUERY = `
-    query ($q: String, $perPage: Int) {
+    query ($q: String, $perPage: Int, $adult: Boolean) {
       Page(page: 1, perPage: $perPage) {
-        media(search: $q, type: ANIME, isAdult: false, sort: SEARCH_MATCH) {
+        media(search: $q, type: ANIME, isAdult: $adult, sort: SEARCH_MATCH) {
           id
+          isAdult
           siteUrl
           title { romaji english }
           coverImage { large medium }
@@ -35,6 +37,11 @@
 
   const clearBtn = box.querySelector(".search-clear");
   const tabs = Array.from(box.querySelectorAll(".search-tab"));
+  const adultBtn = document.getElementById("search-adult");
+
+  // adult toggle: off = hide 18+ (isAdult:false); on = no filter, so AniList returns adult and non-adult titles
+  let showAdult = false;
+  try { showAdult = store()?.getItem(ADULT_KEY) === "1"; } catch { /* storage blocked */ }
 
   let activeType = "anime";
   let timer = 0;
@@ -81,6 +88,7 @@
       episodes: releasedEpisodes(a),
       dub: 0,
       airing: a.status === "RELEASING",
+      adult: !!a.isAdult,
     };
   }
 
@@ -112,6 +120,12 @@
     results.replaceChildren(el("p", "search-message", text));
   }
 
+  function titleEl(card) {
+    const t = el("span", "search-result-title", card.title);
+    if (card.adult) t.append(el("span", "search-result-adult", "18+"));
+    return t;
+  }
+
   function makeResult(card) {
     const item = el("button", "search-result");
     item.type = "button";
@@ -124,7 +138,7 @@
 
     const copy = el("span", "search-result-copy");
     copy.append(
-      el("span", "search-result-title", card.title),
+      titleEl(card),
       el("span", "search-result-meta", card.meta)
     );
 
@@ -153,7 +167,7 @@
       const res = await fetch(API, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ query: QUERY, variables: { q, perPage: MAX_RESULTS } }),
+        body: JSON.stringify({ query: QUERY, variables: { q, perPage: MAX_RESULTS, adult: showAdult ? null : false } }),
         signal,
       });
       if (res.status === 429) {
@@ -189,7 +203,7 @@
       return;
     }
 
-    const key = q.toLowerCase();
+    const key = (showAdult ? "18:" : "") + q.toLowerCase();
     if (cache.has(key)) return showResults(cache.get(key));
 
     if (controller) controller.abort();
@@ -213,6 +227,20 @@
     clearTimeout(timer);
     timer = setTimeout(runSearch, DEBOUNCE_MS);
   }
+
+  function syncAdult() {
+    if (!adultBtn) return;
+    adultBtn.setAttribute("aria-checked", String(showAdult));
+  }
+  syncAdult();
+
+  adultBtn?.addEventListener("click", () => {
+    showAdult = !showAdult;
+    try { store()?.setItem(ADULT_KEY, showAdult ? "1" : "0"); } catch { /* storage blocked */ }
+    syncAdult();
+    runSearch();
+    input.focus();
+  });
 
   input.addEventListener("focus", openPanel);
   input.addEventListener("click", openPanel);

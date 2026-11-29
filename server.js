@@ -3,6 +3,7 @@
 //   S-2:    GET /s2-episode?animeId=21&malId=21&episode=5&title=One+Piece   -> MegaPlay episode id (see anikoto.js)
 //           GET /s2-debug?animeId=...&title=...                            -> why a title did / didn't resolve
 //   skip:   GET /skip-times?malId=21&episode=5                             -> opening / ending times for Auto Skip (see aniskip.js)
+//   status: GET /status-data                                       -> the checks behind the Status page (see status.js)
 //   check:  GET /server-check?animeId=21&malId=21&episode=5
 //           -> { "availability": { "datsav:sub": true, "datsav:dub": false, ... } }
 // No packages needed (Node 18+). Settings are read from ./.env (see .env.example) or the real environment:
@@ -18,6 +19,7 @@ import { probeAll } from "./Public/Js/server-check.js";
 import { resolveEpisode, debugInfo, startCatalog } from "./anikoto.js";
 import { getSkipTimes } from "./aniskip.js";
 import { dubCounts, dubQueueInfo } from "./dubcount.js";
+import { startStatus, statusSnapshot } from "./status.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -28,8 +30,8 @@ const checkCache = new Map();
 // only these folders are public; server.js, package.json etc. are never served
 const PUBLIC_DIRS = ["Public", "Assets"];
 
-// pages with clean URLs (no .html): /home, /my-list, /recent, /schedule, /tiktok, /filter, /all-anime-index, /watch
-const PAGES = new Set(["home", "my-list", "recent", "schedule", "tiktok", "filter", "all-anime-index", "watch"]);
+// pages with clean URLs (no .html): /home, /my-list, /recent, /schedule, /tiktok, /filter, /all-anime-index, /watch, /status
+const PAGES = new Set(["home", "my-list", "recent", "schedule", "tiktok", "filter", "all-anime-index", "watch", "status"]);
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -216,6 +218,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/s2-episode") return await s2Episode(url, res, false);
     if (url.pathname === "/s2-debug") return await s2Episode(url, res, true);
     if (url.pathname === "/skip-times") return await skipTimes(url, res);
+    if (url.pathname === "/status-data") return sendJson(res, 200, statusSnapshot());
     if (url.pathname === "/dub-counts" && req.method === "POST") return await dubCountsRoute(req, res);
     if (url.pathname === "/") {
       res.writeHead(302, { Location: "/home" });
@@ -225,10 +228,16 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(405);
       return res.end("Method not allowed");
     }
-    // old addresses with .html -> clean ones (301):  /home.html -> /home,  /watch.html/title/ep-1 -> /watch/title/ep-1
-    const legacy = /^\/([\w-]+)\.html(\/.*)?$/.exec(url.pathname);
+    // old addresses with .html -> clean ones (301):  /home.html -> /home,  /Public/status.html -> /status,  /watch.html/title/ep-1 -> /watch/title/ep-1
+    const legacy = /^\/(?:Public\/)?([\w-]+)\.html(\/.*)?$/.exec(url.pathname);
     if (legacy && PAGES.has(legacy[1])) {
       res.writeHead(301, { Location: `/${legacy[1]}${legacy[2] || ""}${url.search}` });
+      return res.end();
+    }
+    // /status/ (trailing slash) would break the page's relative links, so it goes to /status as well
+    const slash = /^\/([\w-]+)\/$/.exec(url.pathname);
+    if (slash && slash[1] !== "watch" && PAGES.has(slash[1])) {
+      res.writeHead(301, { Location: `/${slash[1]}${url.search}` });
       return res.end();
     }
     // clean addresses -> the page file:  /home -> Public/home.html,  /watch/the-anime-title/ep-1 -> Public/watch.html
@@ -246,4 +255,5 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, () => {
   console.log(`HugAnime is running:  http://localhost:${PORT}`);
   startCatalog().catch((error) => console.warn("[s-2] catalog not started:", error.message));
+  startStatus().catch((error) => console.warn("[status] not started:", error.message));
 });

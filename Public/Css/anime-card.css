@@ -114,13 +114,8 @@ a[role="button"] {
   background: transparent;
   font-size: clamp(0.7rem, 2.6vw, 0.78rem);
   text-shadow: 0 1px 2px rgb(0 0 0 / 85%), 0 0 6px rgb(0 0 0 / 55%);
-  margin-left: 8px;                                  /* a bit further right, away from the CC badge */
+  margin-left: 16px;                                 /* + the 8px gap of .badge-bottom = 24px between CC and the mic, on EVERY card */
   color: #fff;
-}
-
-/* 9 or fewer dubbed episodes: the mic sits a little further right (10 and more stay where they are) */
-.pill--dub-few {
-  margin-left: 18px;
 }
 
 /* dub badge: same look as the CC badge, but the mic is always white (not tinted by the theme colour) */
@@ -251,11 +246,7 @@ a[role="button"] {
   }
 
   .pill--dub {
-    margin-left: 5px;
-  }
-
-  .pill--dub-few {
-    margin-left: 12px;
+    margin-left: 18px;
   }
 
   .anime-card_title {

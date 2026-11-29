@@ -84,8 +84,8 @@
   content: "";
   position: absolute;
   z-index: 1;
-  left: var(--staff-x, 52%);
-  top: var(--staff-y, -5px);
+  left: var(--staff-x, 10%);                        /* the staff stands on the "A" side of ANIME */
+  top: var(--staff-y, -8px);
   width: var(--staff-w, 28px);
   height: var(--staff-h, 46px);
   background: url("/Assets/logo-staff.png") center / contain no-repeat;
@@ -101,9 +101,16 @@
   }
 
   .logo-anime::after {
-    top: -4px;
+    top: -7px;
     width: 24px;
     height: 39px;
+  }
+}
+
+/* mobile: no Frieren picture next to HUG in the top bar and footer (it is too tight there); the side menu logo keeps it */
+@media (max-width: 768px) {
+  .brand::before {
+    display: none;
   }
 }
 
@@ -1010,4 +1017,56 @@
     height:40px;
     border-radius:50%;
     display:block;
+}
+
+/* adult (18+) toggle in the search panel */
+.search-tabs { align-items: center; }
+.search-adult {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 4px 2px;
+  border: 0;
+  color: #8b8b92;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.search-adult:hover,
+.search-adult:focus-visible { color: #fff; outline: 0; }
+.search-adult-track {
+  position: relative;
+  width: 30px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 16%);
+  transition: background 160ms ease;
+}
+.search-adult-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 160ms ease;
+}
+.search-adult[aria-checked="true"] { color: #ff6b81; }
+.search-adult[aria-checked="true"] .search-adult-track { background: #e5484d; }
+.search-adult[aria-checked="true"] .search-adult-thumb { transform: translateX(12px); }
+.search-result-adult {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #fff;
+  background: #e5484d;
+  font-size: 0.65rem;
+  font-weight: 800;
+  vertical-align: middle;
 }

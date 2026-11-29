@@ -53,9 +53,9 @@ export const SERVER_PROFILES = {
   },
   dghg: {
     label: "DGHG",
-    host: "https://megaplay.buzz",
-    path: "/stream/ani",
-    idField: "animeId",
+    host: "https://zokoanime.video",
+    path: "/stream/mal",
+    idField: "malId",
     params: {
       sub: { base: { autostart: "false" }, skip: { autostart: "true" } },
       dub: { base: { autoplay: "0" },      skip: { autoplay: "1" } }

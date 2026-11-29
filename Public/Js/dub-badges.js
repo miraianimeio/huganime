@@ -47,7 +47,7 @@
         poster.appendChild(bar);
       }
       const pill = document.createElement("span");
-      pill.className = dub <= 9 ? "pill pill--dub pill--dub-few" : "pill pill--dub";   // 1-9 dubbed episodes: pushed a little further right
+      pill.className = "pill pill--dub";
       pill.title = `${dub} dubbed ${dub === 1 ? "episode" : "episodes"}`;
       pill.setAttribute("aria-label", pill.title);
       pill.innerHTML = ICON_MIC;

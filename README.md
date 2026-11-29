@@ -48,3 +48,16 @@ Each home card shows a mic + the number of episodes that have an English dub (no
 The count comes from the Anikoto episode list (the same data the watch page uses) through `POST /dub-counts` (`dubcount.js`).
 Anikoto is rate limited, so lookups go through one slow queue and are cached on disk in `data/.dub-counts.json`
 (`DUB_CACHE_HOURS`, default 6; `DUB_QUEUE_GAP_MS`, default 3000). The first visit fills in badges a few at a time.
+
+## Status page
+The footer's **Status** link opens `/status` (always without `.html`; `/status.html` and `/Public/status.html` redirect to it).
+`npm start` also runs the checks behind it (`status.js`, shown through `GET /status-data`), every 2 minutes (`STATUS_INTERVAL_MS`, minimum 30000).
+- **Servers:** VidStream-1, VidStream-2, Vidplay and HD-1 with their ping. A server is *operational* when the host it plays from answers
+  (and, for the three that need it, the Anikoto episode lookup too). Select one to see its ping, 30-day uptime, player address and what it depends on.
+- **Website:** the site's own pages (Home, All Anime, Watch, Schedule, Recent, My List, asked from the server like a visitor) plus AniList's data and image hosts.
+- **AI:** the home-page assistant. It has no AI service behind it (it plays prepared answers), so this checks that `ai-assistant.js`, `ai-assistant.css` and
+  every voice clip named in the script are served. A missing clip (right now `auto-skip.mp3`) shows as *degraded* until you add the file.
+- *Operational* = answers correctly; *degraded* = slower than 5 seconds (or a voice clip is missing); *down* = timeout, network error, 5xx or a wrong answer. A 429 counts as operational.
+- The bars are one day each (UTC), newest on the right, kept per server in `data/.status-history.json`. Days when the server was off have no bar.
+- The checks run from the machine that runs `npm start`, so they say "reachable from the server", not "reachable from every visitor".
+- To rename a server or add one, edit `SERVERS` in `status.js` (the names follow `SERVER_LIST` in `Public/Js/watch.js`).

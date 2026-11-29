@@ -656,3 +656,6 @@
 @media (prefers-reduced-motion: reduce) {
   .ctm, .ctm_card, .ctm_switch, .ctm_switch::after { transition: none; }
 }
+
+:root[data-theme="custom"] .search-adult { color: var(--ct-muted); }
+:root[data-theme="custom"] .search-adult[aria-checked="true"] { color: #ff6b81; }

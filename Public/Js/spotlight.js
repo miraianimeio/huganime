@@ -2,13 +2,20 @@
   "use strict";
 
   const API = "https://graphql.anilist.co";
-  const MAX_SLIDES = 6;
-  const INTERVAL_MS = 7000;
+  const MAX_SLIDES = 15;
+  const INTERVAL_MS = 7000;           // how long a slide without a trailer stays
+  const TRAILER_SLIDE_MS = 20000;     // slides with a trailer stay longer, so the trailer can really be watched
   const SWIPE_PX = 50;
   const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // trailer preview on hover: only for devices that can really hover (not phones / tablets), and not with reduced motion
-  const CAN_HOVER = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const TRAILER_DELAY_MS = 700;   // how long the mouse must rest on the spotlight before the trailer starts
+  // Trailers start by themselves as soon as their slide is showing, on phones too (no hover needed). They are muted,
+  // which is what browsers require for autoplay. Not used with reduced motion, or when the visitor asked their
+  // browser to save data / is on a very slow connection.
+  const connection = navigator.connection || {};
+  const SAVE_DATA = Boolean(connection.saveData) || /(^|-)2g$/.test(connection.effectiveType || "");
+  const AUTOPLAY_TRAILERS = !REDUCED && !SAVE_DATA;
+  const TRAILER_DELAY_MS = 600;       // a short pause after a slide appears, so quick swiping doesn't start a video each time
+  const PLAYING_WAIT_MS = 2500;       // how long to wait for the player to report that it is playing
+  const TRAILER_GIVE_UP_MS = 9000;    // a trailer that still isn't playing by then is dropped and the banner stays
 
   const section = document.getElementById("spotlight");
   if (!section) return;
@@ -17,7 +24,7 @@
   // This copy is only the fallback (retry / 429); keep both in sync.
   const QUERY = window.__spotlightQuery || `
     query {
-      Page(page: 1, perPage: 14) {
+      Page(page: 1, perPage: 40) {
         media(type: ANIME, isAdult: false, status: RELEASING, sort: TRENDING_DESC) {
           id
           siteUrl
@@ -81,11 +88,18 @@
     return total + " eps";
   }
 
-  // wide banners look best; fall back to covers only if there are too few
+  const hasTrailer = (m) => Boolean(
+    m.trailer?.id && /^[\w-]{3,40}$/.test(m.trailer.id) && (m.trailer.site === "youtube" || m.trailer.site === "dailymotion")
+  );
+
+  // MAX_SLIDES anime, in trending order. Wide banners look best, and the trailer is the point of the spotlight, so
+  // when enough anime have both, only those are used; otherwise banners first, then covers, until the list is full.
   function pickSlides(json) {
     const media = json?.data?.Page?.media || [];
     const withBanner = media.filter((m) => m.bannerImage);
-    const list = withBanner.length >= 3 ? withBanner : media;
+    const withTrailer = withBanner.filter(hasTrailer);
+    let list = withTrailer.length >= MAX_SLIDES ? withTrailer : withBanner;
+    if (list.length < MAX_SLIDES) list = list.concat(media.filter((m) => !list.includes(m)));
     return list.slice(0, MAX_SLIDES);
   }
 
@@ -130,7 +144,7 @@
     const image = a.bannerImage || a.coverImage?.extraLarge || a.coverImage?.large || "";
 
     const slide = el("div", "spotlight_slide");
-    if (a.trailer?.id && /^[\w-]{3,40}$/.test(a.trailer.id) && (a.trailer.site === "youtube" || a.trailer.site === "dailymotion")) {
+    if (hasTrailer(a)) {
       slide.dataset.trailerSite = a.trailer.site;
       slide.dataset.trailerId = a.trailer.id;
     }
@@ -139,7 +153,7 @@
     slide.setAttribute("aria-label", `${index + 1} of ${total}`);
 
     const bg = el("div", "spotlight_bg" + (hasBanner ? "" : " spotlight_bg--cover"));
-    if (/^https?:\/\//i.test(image)) bg.style.backgroundImage = "url(" + JSON.stringify(image) + ")";
+    if (/^https?:\/\//i.test(image)) bg.dataset.image = image;   // applied by loadBg() when the slide is (nearly) due
     slide.appendChild(bg);
 
     const content = el("div", "spotlight_content");
@@ -190,6 +204,14 @@
 
     let current = 0;
     let timer = 0;
+    let inView = true;                          // is the spotlight on screen? (updated by the observer below)
+    let pageLoaded = document.readyState === "complete";
+
+    // a banner is only downloaded when its slide is showing or next in line
+    function loadBg(slide) {
+      const bg = slide.querySelector(".spotlight_bg");
+      if (bg && bg.dataset.image && !bg.style.backgroundImage) bg.style.backgroundImage = "url(" + JSON.stringify(bg.dataset.image) + ")";
+    }
 
     function show(i) {
       stopTrailer();
@@ -200,28 +222,36 @@
         s.toggleAttribute("inert", !on);
         s.setAttribute("aria-hidden", String(!on));
       });
+      loadBg(slides[current]);
+      loadBg(slides[(current + 1) % slides.length]);
+      scheduleTrailer();
     }
 
     function stop() {
-      clearInterval(timer);
+      clearTimeout(timer);
       timer = 0;
     }
 
-    function play() {
+    // next slide after its own time: longer when it has a trailer to watch. `delay` overrides that once.
+    function play(delay) {
       stop();
-      if (REDUCED || slides.length < 2 || document.hidden) return;
-      timer = setInterval(() => show(current + 1), INTERVAL_MS);
+      if (REDUCED || slides.length < 2 || document.hidden || !inView) return;
+      const ms = delay || (AUTOPLAY_TRAILERS && slides[current].dataset.trailerId ? TRAILER_SLIDE_MS : INTERVAL_MS);
+      timer = setTimeout(() => { show(current + 1); play(); }, ms);
     }
 
-    // ---- trailer preview: the mouse rests on the spotlight -> the active slide plays its trailer (muted, looping) ----
+    // ---- trailer: when a slide is showing, its trailer plays by itself (muted, looping), one at a time ----
     let trailerTimer = 0;
+    let trailerGuard = 0;
     let trailerBox = null;
+    let trailerListener = null;
 
     function trailerUrl(site, id) {
       if (site === "youtube") {
         return "https://www.youtube-nocookie.com/embed/" + id +
           "?autoplay=1&mute=1&controls=0&loop=1&playlist=" + id +
-          "&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&fs=0";
+          "&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&fs=0" +
+          "&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
       }
       return "https://www.dailymotion.com/embed/video/" + id +
         "?autoplay=1&mute=1&controls=0&queue-enable=false&ui-logo=0&sharing-enable=false";
@@ -230,6 +260,12 @@
     function stopTrailer() {
       clearTimeout(trailerTimer);
       trailerTimer = 0;
+      clearTimeout(trailerGuard);
+      trailerGuard = 0;
+      if (trailerListener) {
+        window.removeEventListener("message", trailerListener);
+        trailerListener = null;
+      }
       if (!trailerBox) return;
       const box = trailerBox;
       trailerBox = null;
@@ -239,7 +275,8 @@
     }
 
     function startTrailer() {
-      if (!CAN_HOVER || REDUCED || trailerBox || document.hidden) return;
+      trailerTimer = 0;
+      if (!AUTOPLAY_TRAILERS || trailerBox || document.hidden || !inView || !pageLoaded) return;
       const slide = slides[current];
       const { trailerSite, trailerId } = slide.dataset;
       if (!trailerId) return;
@@ -253,15 +290,57 @@
       frame.allow = "autoplay; encrypted-media";
       frame.referrerPolicy = "strict-origin-when-cross-origin";
       frame.loading = "eager";
-      // fade the video in only once it has loaded, so the banner never flashes black
-      frame.addEventListener("load", () => {
+
+      // fade the video in only once it is really playing, so the banner never flashes black or shows a loading screen
+      const reveal = () => {
         if (trailerBox !== box) return;
-        setTimeout(() => {
+        clearTimeout(trailerGuard);
+        trailerGuard = 0;
+        box.classList.add("is-playing");
+        slide.classList.add("has-trailer");
+      };
+      // the video can't play here (private, embedding switched off, autoplay blocked): drop it, keep the banner and move on sooner
+      const giveUp = () => {
+        if (trailerBox !== box) return;
+        stopTrailer();
+        if (timer) play(INTERVAL_MS);
+      };
+
+      if (trailerSite === "youtube") {
+        // YouTube's player reports its state to the page (enablejsapi), which tells "playing" apart from "error"
+        let apiAlive = false;
+        trailerListener = (e) => {
+          if (e.source !== frame.contentWindow) return;
+          let msg = e.data;
+          if (typeof msg === "string") {
+            try { msg = JSON.parse(msg); } catch { return; }
+          }
+          if (!msg || typeof msg !== "object") return;
+          apiAlive = true;
+          if (msg.event === "onError") return giveUp();
+          const state = msg.event === "onStateChange" ? msg.info : msg.event === "infoDelivery" ? msg.info?.playerState : undefined;
+          if (state === 1) reveal();
+        };
+        window.addEventListener("message", trailerListener);
+        frame.addEventListener("load", () => {
           if (trailerBox !== box) return;
-          box.classList.add("is-playing");
-          slide.classList.add("has-trailer");
-        }, 900);   // small buffer so the embed's own loading screen is not visible
-      });
+          try {
+            frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "https://www.youtube-nocookie.com");
+          } catch { /* the page still works without state messages */ }
+          trailerGuard = setTimeout(() => {
+            if (trailerBox !== box) return;
+            // no messages at all: just show it. Messages but not playing yet: give it a little longer, then drop it
+            if (!apiAlive) reveal();
+            else trailerGuard = setTimeout(giveUp, TRAILER_GIVE_UP_MS - PLAYING_WAIT_MS);
+          }, PLAYING_WAIT_MS);
+        });
+      } else {
+        frame.addEventListener("load", () => {
+          if (trailerBox !== box) return;
+          trailerGuard = setTimeout(reveal, 900);   // small buffer so the embed's own loading screen is not visible
+        });
+      }
+
       box.appendChild(frame);
       slide.querySelector(".spotlight_bg")?.after(box);
       trailerBox = box;
@@ -269,24 +348,38 @@
 
     function scheduleTrailer() {
       clearTimeout(trailerTimer);
-      if (!CAN_HOVER || REDUCED) return;
+      trailerTimer = 0;
+      if (!AUTOPLAY_TRAILERS) return;
       trailerTimer = setTimeout(startTrailer, TRAILER_DELAY_MS);
     }
 
-    section.addEventListener("mouseenter", scheduleTrailer);
-    section.addEventListener("mouseleave", stopTrailer);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) stopTrailer(); });
+    // not while the tab is hidden or the spotlight is scrolled out of sight: no hidden video, no wasted data
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopTrailer();
+      else scheduleTrailer();
+      play();
+    });
+    if (!pageLoaded) {
+      window.addEventListener("load", () => { pageLoaded = true; scheduleTrailer(); }, { once: true });   // never compete with the page's own loading
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        inView = entries[entries.length - 1].isIntersecting;
+        if (inView) scheduleTrailer();
+        else stopTrailer();
+        play();
+      }, { threshold: 0.35 }).observe(section);
+    }
 
-    // after using an arrow while the mouse is still over the spotlight, play the new slide's trailer too
-    const go = (i) => { show(i); play(); if (section.matches(":hover")) scheduleTrailer(); };
+    const go = (i) => { show(i); play(); };
     prev.addEventListener("click", () => go(current - 1));
     next.addEventListener("click", () => go(current + 1));
 
+    // a mouse resting on the spotlight (or keyboard focus inside it) pauses the slide timer; the trailer keeps playing
     section.addEventListener("mouseenter", stop);
-    section.addEventListener("mouseleave", play);
+    section.addEventListener("mouseleave", () => play());
     section.addEventListener("focusin", stop);
-    section.addEventListener("focusout", play);
-    document.addEventListener("visibilitychange", play);
+    section.addEventListener("focusout", () => play());
 
     let startX = null;
     section.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") startX = e.clientX; });

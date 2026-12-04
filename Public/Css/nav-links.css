@@ -111,7 +111,7 @@
   background: var(--accent);
 }
 
-/* side-menu copies of Recent / My List / Schedule: only needed on phones, where the top bar has no room */
+/* side-menu copies of Recent / My List / Schedule / Random: only needed on phones, where the top bar has no room */
 .nav-drawer-link--mobile { display: none; }
 
 /* medium screens: icons only for the text links */
@@ -121,11 +121,10 @@
   .nav-links { margin-left: 10px; }
 }
 
-/* small screens: top bar keeps only Random; the rest lives in the side menu */
+/* small screens: shortcuts live in the side menu */
 @media (max-width: 640px) {
   .nav-links { margin-left: 0; order: 2; }
-  .nav-links > :not(.random-manga) { display: none; }
-  .nav-links .random-manga { display: grid !important; }
+  .nav-links > * { display: none; }
   .nav-drawer-link--mobile { display: flex; }
 }
 

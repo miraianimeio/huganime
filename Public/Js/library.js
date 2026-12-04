@@ -18,6 +18,7 @@
   const clearBtn = document.getElementById("lib-clear");
   const barEl = document.getElementById("lib-bar");
   const filtersEl = document.getElementById("lib-filters");
+  const statusFiltersEl = document.getElementById("lib-status-filters");
   const sortEl = document.getElementById("lib-sort");
   const contentEl = document.getElementById("lib-content");
   const emptyEl = document.getElementById("lib-empty");
@@ -29,7 +30,13 @@
     { id: "other", label: "OVA / ONA" },
   ];
 
-  const state = { query: "", filter: "all", sort: "added" };
+  const STATUS_FILTERS = [
+    { id: "all", label: "All" },
+    { id: "planned", label: "To watch" },
+    { id: "completed", label: "Watched" },
+  ];
+
+  const state = { query: "", filter: "all", completion: "all", sort: "added" };
 
   /* ---------- storage ---------- */
 
@@ -102,7 +109,7 @@
 
   /* ---------- cards ---------- */
 
-  function buildCard({ href, cover, title, badge, badgeAccent, progress, meta, id, playLabel }) {
+  function buildCard({ href, cover, title, badge, badgeAccent, progress, meta, id, playLabel, completed }) {
     const card = el("article", "lib_card");
 
     const link = el("a", "lib_link");
@@ -146,7 +153,29 @@
       render();
     });
 
-    card.append(link, remove);
+    card.append(link);
+    if (mode === "list") {
+      if (completed) card.classList.add("is-complete");
+      const status = el("span", "lib_status-badge", completed ? "Watched" : "To watch");
+      status.setAttribute("aria-label", completed ? "Marked as watched" : "Not watched yet");
+      poster.append(status);
+
+      const toggle = el("button", "lib_complete" + (completed ? " is-complete" : ""), completed ? "Watched" : "Mark as watched");
+      toggle.type = "button";
+      toggle.setAttribute("aria-pressed", String(Boolean(completed)));
+      toggle.setAttribute("aria-label", `${completed ? "Mark as unwatched" : "Mark as watched"}: ${title}`);
+      toggle.addEventListener("click", () => {
+        const list = read(LIST_KEY);
+        const entry = list.find((item) => String(item.id) === String(id));
+        if (!entry) return;
+        entry.completed = !entry.completed;
+        entry.completedAt = entry.completed ? Date.now() : null;
+        write(LIST_KEY, list);
+        render();
+      });
+      card.append(toggle);
+    }
+    card.append(remove);
     return card;
   }
 
@@ -180,6 +209,7 @@
       badge: seen ? `Continue EP ${ep}` : "",
       badgeAccent: true,
       meta,
+      completed: Boolean(entry.completed),
       playLabel: seen ? `${titleOf(entry)} - continue from episode ${ep}` : titleOf(entry),
     });
   }
@@ -190,6 +220,10 @@
     const q = state.query.trim().toLowerCase();
     let items = all.filter((e) => !q || [e.title, e.titles?.english, e.titles?.romaji].some((t) => String(t || "").toLowerCase().includes(q)));
     if (mode === "list" && state.filter !== "all") items = items.filter((e) => formatGroup(e.format) === state.filter);
+    if (mode === "list" && state.completion !== "all") {
+      const completed = state.completion === "completed";
+      items = items.filter((e) => Boolean(e.completed) === completed);
+    }
 
     if (mode === "recent") {
       items = items.slice().sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
@@ -213,11 +247,7 @@
     const all = mode === "list" ? read(LIST_KEY) : readHistory();
     const hasAny = all.length > 0;
 
-    subEl.textContent = hasAny
-      ? mode === "list"
-        ? `${all.length} saved`
-        : `${all.length} in your history`
-      : mode === "list" ? "Anime you saved to watch later" : "Pick up where you left off";
+    subEl.textContent = "";
 
     searchWrap.hidden = !hasAny;
     clearBtn.hidden = !hasAny;
@@ -259,7 +289,6 @@
       if (!entries) continue;
       const section = el("section", "lib_group");
       const heading = el("h2", "lib_group-title", name);
-      heading.append(el("span", "", String(entries.length)));
       const grid = el("div", "lib_grid");
       for (const entry of entries) grid.append(recentCard(entry));
       section.append(heading, grid);
@@ -280,6 +309,20 @@
         render();
       });
       filtersEl.append(b);
+    }
+
+    if (mode !== "list" || !statusFiltersEl) return;
+    statusFiltersEl.replaceChildren();
+    for (const f of STATUS_FILTERS) {
+      const b = el("button", "lib_pill" + (f.id === state.completion ? " is-active" : ""), f.label);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(f.id === state.completion));
+      b.addEventListener("click", () => {
+        state.completion = f.id;
+        renderFilters();
+        render();
+      });
+      statusFiltersEl.append(b);
     }
   }
 

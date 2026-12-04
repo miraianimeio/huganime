@@ -3,8 +3,7 @@
 
   const API = "https://graphql.anilist.co";
   const MAX_SLIDES = 15;
-  const INTERVAL_MS = 7000;           // how long a slide without a trailer stays
-  const TRAILER_SLIDE_MS = 20000;     // slides with a trailer stay longer, so the trailer can really be watched
+  const SLIDE_MS = 10000;             // every slide stays this long before sliding to the next (a trailer counts from when it starts playing)
   const SWIPE_PX = 50;
   const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Trailers start by themselves as soon as their slide is showing, on phones too (no hover needed). They are muted,
@@ -203,7 +202,8 @@
     section.setAttribute("aria-roledescription", "carousel");
 
     let current = 0;
-    let timer = 0;
+    let shownAt = 0;                            // when the current slide started its SLIDE_MS (a trailer restarts it when it begins to play)
+    let held = false;                           // keyboard focus is on a control inside the spotlight: don't slide away from under it
     let inView = true;                          // is the spotlight on screen? (updated by the observer below)
     let pageLoaded = document.readyState === "complete";
 
@@ -215,6 +215,7 @@
 
     function show(i) {
       stopTrailer();
+      shownAt = performance.now();
       current = (i + slides.length) % slides.length;
       slides.forEach((s, n) => {
         const on = n === current;
@@ -227,18 +228,17 @@
       scheduleTrailer();
     }
 
-    function stop() {
-      clearTimeout(timer);
-      timer = 0;
-    }
-
-    // next slide after its own time: longer when it has a trailer to watch. `delay` overrides that once.
-    function play(delay) {
-      stop();
-      if (REDUCED || slides.length < 2 || document.hidden || !inView) return;
-      const ms = delay || (AUTOPLAY_TRAILERS && slides[current].dataset.trailerId ? TRAILER_SLIDE_MS : INTERVAL_MS);
-      timer = setTimeout(() => { show(current + 1); play(); }, ms);
-    }
+    // One steady tick decides when to slide on, so nothing can leave the carousel stuck. It only moves while the spotlight
+    // is on screen, the tab is open and no control has keyboard focus, and every slide gets its full SLIDE_MS.
+    setInterval(() => {
+      if (REDUCED || slides.length < 2) return;
+      const now = performance.now();
+      if (document.hidden || !inView || held) {
+        shownAt = now;                       // paused: the slide starts a fresh SLIDE_MS when it can move again
+        return;
+      }
+      if (now - shownAt >= SLIDE_MS) show(current + 1);
+    }, 400);
 
     // ---- trailer: when a slide is showing, its trailer plays by itself (muted, looping), one at a time ----
     let trailerTimer = 0;
@@ -298,12 +298,12 @@
         trailerGuard = 0;
         box.classList.add("is-playing");
         slide.classList.add("has-trailer");
+        shownAt = performance.now();         // the slide stays SLIDE_MS from the moment the video shows
       };
-      // the video can't play here (private, embedding switched off, autoplay blocked): drop it, keep the banner and move on sooner
+      // the video can't play here (private, embedding switched off, autoplay blocked): drop it and keep the banner
       const giveUp = () => {
         if (trailerBox !== box) return;
         stopTrailer();
-        if (timer) play(INTERVAL_MS);
       };
 
       if (trailerSite === "youtube") {
@@ -357,7 +357,6 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stopTrailer();
       else scheduleTrailer();
-      play();
     });
     if (!pageLoaded) {
       window.addEventListener("load", () => { pageLoaded = true; scheduleTrailer(); }, { once: true });   // never compete with the page's own loading
@@ -367,19 +366,19 @@
         inView = entries[entries.length - 1].isIntersecting;
         if (inView) scheduleTrailer();
         else stopTrailer();
-        play();
       }, { threshold: 0.35 }).observe(section);
     }
 
-    const go = (i) => { show(i); play(); };
+    const go = (i) => show(i);
     prev.addEventListener("click", () => go(current - 1));
     next.addEventListener("click", () => go(current + 1));
 
-    // a mouse resting on the spotlight (or keyboard focus inside it) pauses the slide timer; the trailer keeps playing
-    section.addEventListener("mouseenter", stop);
-    section.addEventListener("mouseleave", () => play());
-    section.addEventListener("focusin", stop);
-    section.addEventListener("focusout", () => play());
+    // Only keyboard focus on a control holds the slide in place. A mouse resting on the spotlight does not, and neither does
+    // the focus a click or tap leaves on an arrow (or a video that takes focus), otherwise the carousel would stop for good.
+    section.addEventListener("focusin", (e) => {
+      try { held = Boolean(e.target.matches && e.target.matches(":focus-visible")); } catch { held = false; }
+    });
+    section.addEventListener("focusout", () => { held = false; });
 
     let startX = null;
     section.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") startX = e.clientX; });
@@ -392,7 +391,6 @@
     section.addEventListener("pointercancel", () => { startX = null; });
 
     show(0);
-    play();
   }
 
   fetchSlides()

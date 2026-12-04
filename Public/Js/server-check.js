@@ -15,7 +15,9 @@ const keyOf = (server, language) => `${server}:${language}`;
 function looksLikeErrorPage(body) {
   const title = (body.match(/<title[^>]*>(.*?)<\/title>/i)?.[1] || "").trim();
   if (/^Error\b/i.test(title)) return true;
-  return /Error:\s*Failed to fetch|>\s*404\s*</i.test(body);
+  return /Error:\s*Failed to fetch|>\s*404\s*</i.test(body)
+    || /<span[^>]*>\s*\/\/\s*Error\s*<\/span>[\s\S]*?<span[^>]*class=["'][^"']*\bcode\b[^"']*["'][^>]*>\s*404\s*<\/span>/i.test(body)
+    || /<h1[^>]*class=["'][^"']*\btitle\b[^"']*["'][^>]*>\s*Not\s*<span[^>]*>\s*found\.\s*<\/span>\s*<\/h1>/i.test(body);
 }
 
 /**
@@ -72,7 +74,9 @@ export async function probeServer(server, language, ids, episode, { pages = fals
     // Otherwise reading a page is only a guess: a good page confirms the server, anything else stays "unknown".
     // (Embed pages often look like errors to a script even when they play fine in a browser, and the watch page
     // only shows servers that were confirmed, so an unclear page is hidden rather than shown.)
-    return response.ok && !looksLikeErrorPage(body) ? true : null;  } catch {
+    if (looksLikeErrorPage(body)) return false;
+    return response.ok ? true : null;
+  } catch {
     return null;
   }
 }

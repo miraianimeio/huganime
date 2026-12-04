@@ -7,7 +7,19 @@
 const API = "https://graphql.anilist.co";
 const PER_PAGE = 24;
 const TOP_COUNT = 10;
+const POPULAR_MIN = 1000;
 const VIEW_KEY = "huganime-filter-view";
+
+// /updated is this same page (server.js serves it from all-anime-index.html). There the grid lists the anime by the episode
+// that has just aired, newest first, and every card goes straight to that episode.
+const UPDATED = window.location.pathname.replace(/\/+$/, "").toLowerCase() === "/updated";
+const POPULAR = window.location.pathname.replace(/\/+$/, "").toLowerCase() === "/popular";
+const COMPLETED = window.location.pathname.replace(/\/+$/, "").toLowerCase() === "/completed";
+const UPDATED_DAYS = 7;             // how far back the airing schedule is read
+const UPDATED_PAGE_SIZE = 50;       // AniList's maximum per request
+const UPDATED_MAX_PAGES = 8;        // 8 x 50 = the 400 newest episodes (a few days; around 150 to 250 different anime)
+const UPDATED_CACHE_KEY = "huganime-updated-v1";
+const UPDATED_CACHE_MS = 5 * 60 * 1000;
 
 const FORMATS = { TV: "TV", TV_SHORT: "TV Short", MOVIE: "Movie", SPECIAL: "Special", OVA: "OVA", ONA: "ONA", MUSIC: "Music" };
 
@@ -24,7 +36,7 @@ const OPTIONS = {
   type: [["", "Type"], ...Object.entries(FORMATS)],
   status: [["", "Status"], ["RELEASING", "Airing"], ["FINISHED", "Finished"], ["NOT_YET_RELEASED", "Not yet aired"], ["HIATUS", "On hiatus"], ["CANCELLED", "Cancelled"]],
   rating: [["", "Rating"], ["90", "9+ Masterpiece"], ["80", "8+ Great"], ["70", "7+ Good"], ["60", "6+ Decent"], ["50", "5+ Average"]],
-  sort: [["", "Sort by"], ["UPDATED_AT_DESC", "Recently updated"], ["TRENDING_DESC", "Trending"], ["POPULARITY_DESC", "Most popular"], ["SCORE_DESC", "Highest rated"], ["START_DATE_DESC", "Newest"], ["TITLE_ENGLISH", "Title A-Z"]]
+  sort: [["", "Sort by"], ["UPDATED_AT_DESC", "Recently updated"], ["TRENDING_DESC", "Trending"], ["POPULARITY_DESC", "Most popular"], ["SCORE_DESC", "Highest rated"], ["START_DATE_DESC", "Newest"], ["END_DATE_DESC", "Most recently finished"], ["TITLE_ENGLISH", "Title A-Z"]]
 };
 const FIELDS = ["keyword", ...Object.keys(OPTIONS)];
 
@@ -55,6 +67,9 @@ function readState() {
     // only accept values that exist in the dropdown (keyword is free text)
     state[key] = key === "keyword" ? value.slice(0, 100) : OPTIONS[key].some(([v]) => v === value) ? value : "";
   }
+  if (COMPLETED) state.status = "FINISHED";
+  if (POPULAR) state.country = "";
+  if ((POPULAR || COMPLETED) && !state.sort) state.sort = COMPLETED ? "END_DATE_DESC" : "START_DATE_DESC";
   return state;
 }
 
@@ -86,13 +101,13 @@ const hasFilters = (state) => FIELDS.some((key) => key !== "sort" && state[key])
    --------------------------------------------------------------- */
 const QUERY = `
   query ($page: Int, $perPage: Int, $adult: Boolean, $search: String, $genre: String, $country: CountryCode,
-         $season: MediaSeason, $year: Int, $format: MediaFormat, $status: MediaStatus,
-         $minScore: Int, $minPop: Int, $sort: [MediaSort]) {
+         $season: MediaSeason, $year: Int, $format: MediaFormat, $status: MediaStatus, $statusIn: [MediaStatus],
+         $minScore: Int, $minPop: Int, $minStartDate: FuzzyDateInt, $sort: [MediaSort]) {
     Page(page: $page, perPage: $perPage) {
       pageInfo { total lastPage currentPage }
       media(type: ANIME, isAdult: $adult, search: $search, genre: $genre, countryOfOrigin: $country,
-            season: $season, seasonYear: $year, format: $format, status: $status,
-            averageScore_greater: $minScore, popularity_greater: $minPop, sort: $sort) {
+            season: $season, seasonYear: $year, format: $format, status: $status, status_in: $statusIn,
+            averageScore_greater: $minScore, popularity_greater: $minPop, startDate_greater: $minStartDate, sort: $sort) {
         id
         idMal
         title { romaji english }
@@ -109,16 +124,41 @@ const QUERY = `
     }
   }`;
 
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// episodes that have already aired, newest first (airingAt in seconds)
+const UPDATED_QUERY = `
+  query ($page: Int, $perPage: Int, $from: Int, $to: Int) {
+    Page(page: $page, perPage: $perPage) {
+      pageInfo { lastPage currentPage }
+      airingSchedules(airingAt_greater: $from, airingAt_lesser: $to, sort: TIME_DESC) {
+        airingAt
+        episode
+        media {
+          id
+          idMal
+          title { romaji english }
+          coverImage { large medium }
+          format
+          status
+          episodes
+          genres
+          averageScore
+          seasonYear
+          startDate { year }
+          nextAiringEpisode { episode }
+          isAdult
+        }
+      }
+    }
+  }`;
 
-async function request(variables, signal) {
+async function request(variables, signal, query = QUERY) {
   for (let attempt = 0; attempt < 3; attempt++) {
     let res;
     try {
       res = await fetch(API, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ query: QUERY, variables }),
+        body: JSON.stringify({ query, variables }),
         signal
       });
     } catch (error) {
@@ -145,7 +185,12 @@ function adultOn() {
 }
 
 function toVariables(state, extra = {}) {
-  const defaultSort = state.keyword ? "SEARCH_MATCH" : "POPULARITY_DESC";
+  const defaultSort = state.keyword ? "SEARCH_MATCH" : COMPLETED ? "END_DATE_DESC" : POPULAR ? "START_DATE_DESC" : "POPULARITY_DESC";
+  const selectedSort = state.sort || defaultSort;
+  const sort = selectedSort === "SEARCH_MATCH" ? [selectedSort]
+    : COMPLETED && selectedSort === "END_DATE_DESC" ? ["END_DATE_DESC", "POPULARITY_DESC"]
+      : POPULAR && selectedSort === "START_DATE_DESC" ? ["START_DATE_DESC", "POPULARITY_DESC"]
+        : [selectedSort];
   const all = {
     // adult toggle (shared with the navbar search): off = only non-adult; on = no filter
     adult: adultOn() ? null : false,
@@ -155,10 +200,12 @@ function toVariables(state, extra = {}) {
     season: state.season,
     year: state.year ? Number(state.year) : undefined,
     format: state.type,
-    status: state.status,
+    status: COMPLETED ? "FINISHED" : state.status,
+    statusIn: POPULAR ? ["RELEASING", "FINISHED", "HIATUS"] : undefined,
     // "9+" means 90 and up; AniList's filter is "greater than", so subtract one
     minScore: state.rating ? Number(state.rating) - 1 : undefined,
-    sort: [state.sort || defaultSort],
+    minStartDate: POPULAR ? 19000101 : undefined,
+    sort,
     ...extra
   };
   // leave out empty values instead of sending null
@@ -200,29 +247,47 @@ const ICON_CC = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"
 
 const ICON_MIC = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z"/><path d="M3.5 6.5A.5.5 0 0 1 4 7v1a4 4 0 0 0 8 0V7a.5.5 0 0 1 1 0v1a5 5 0 0 1-4.5 4.975V15h3a.5.5 0 0 1 0 1h-7a.5.5 0 0 1 0-1h3v-2.025A5 5 0 0 1 3 8V7a.5.5 0 0 1 .5-.5"/></svg>';
 
-function animeCard(m) {
+function timeAgo(seconds) {
+  const diff = Math.max(0, Math.floor(Date.now() / 1000) - seconds);
+  if (diff < 3600) return Math.max(1, Math.floor(diff / 60)) + "m ago";
+  if (diff < 86400) return Math.floor(diff / 3600) + "h ago";
+  return Math.floor(diff / 86400) + "d ago";
+}
+
+// `update` ({ episode, airingAt }) is only given in the Updated view: the card then shows that episode and opens it directly
+function animeCard(m, update) {
   const cover = m.coverImage?.large || m.coverImage?.medium || "";
   const type = FORMATS[m.format] || "";
-  const episodes = releasedEpisodes(m);
+  const episodes = update ? update.episode : releasedEpisodes(m);
   const dub = 0; // AniList has no dub data
 
   const item = el("div", "anime-card");
   item.setAttribute("role", "listitem");
   // read by modal.js to open the details modal (same as home)
-  item.dataset.animeId = m.id;
   item.dataset.animeTitle = titleOf(m);
   item.dataset.animeCover = cover;
   item.dataset.animeFormat = type;
   item.dataset.animeEpisodes = episodes || "";
   // read by dub-badges.js (it adds the dub mic badge when the anime has a dub)
-  item.dataset.animeMal = m.idMal || "";
+  if (!m.isMal || m.anilistId) item.dataset.animeId = m.anilistId || m.id;
+  item.dataset.animeMal = m.idMal || m.malId || "";
   item.dataset.animeTitles = JSON.stringify([m.title?.english, m.title?.romaji].filter(Boolean));
 
-  // no href: the card opens the details modal, and a real AniList link makes the browser show its URL bar on hover
   const link = el("a", "anime-card_link");
-  link.tabIndex = 0;
-  link.setAttribute("role", "button");
-  link.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); link.click(); } });
+  if (m.isMal && !m.anilistId) {
+    link.href = m.malUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  } else if (update) {
+    // Updated view: a real link to the newest episode. Stopping the click here keeps modal.js (document-level) from opening the details.
+    link.href = `/watch?id=${encodeURIComponent(m.id)}&ep=${update.episode}`;
+    item.addEventListener("click", (e) => e.stopPropagation());
+  } else {
+    // no href: the card opens the details modal, and a real AniList link makes the browser show its URL bar on hover
+    link.tabIndex = 0;
+    link.setAttribute("role", "button");
+    link.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); link.click(); } });
+  }
 
   const poster = el("div", "anime-card_poster");
   const img = el("img");
@@ -258,6 +323,11 @@ function animeCard(m) {
 
   const title = el("h3", "anime-card_title");
   title.appendChild(el("span", "anime-card_name", titleOf(m)));
+  if (update) {
+    const line = el("span", "anime-card_update");
+    line.append(el("strong", "", "EP " + update.episode), " \u00b7 " + timeAgo(update.airingAt));   // short, so it fits the narrow cards
+    title.appendChild(line);
+  }
 
   link.append(poster, title);
   item.appendChild(link);
@@ -266,8 +336,13 @@ function animeCard(m) {
 
 function topCard(m, rank) {
   const link = el("a", "top_card anime-card");
-  link.href = watchUrl(m.id);
-  modalData(link, m);
+  link.href = m.isMal && !m.anilistId ? m.malUrl : watchUrl(m.id);
+  if (m.isMal && !m.anilistId) {
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  } else {
+    modalData(link, m);
+  }
 
   const img = poster(m);
   img.className = "top_img";
@@ -366,13 +441,20 @@ function showMessage(text, retry) {
 
 function updateTitle(state) {
   const title = $("browse-title");
-  if (state.keyword) title.textContent = `Results for \u201c${state.keyword}\u201d`;
-  else title.textContent = hasFilters(state) ? "Advanced Anime Filter" : "All Anime";
-  document.title = (state.keyword ? `${state.keyword} \u2013 ` : "") + "Browse Anime | HugAnime";
-  $("side-sub").textContent = hasFilters(state) ? "Based on your filters" : "Most loved by viewers";
+  if (COMPLETED) title.textContent = "Completed Anime";
+  else if (state.keyword) title.textContent = `Results for \u201c${state.keyword}\u201d`;
+  else title.textContent = hasFilters(state) ? "Advanced Anime Filter" : POPULAR ? "Popular Anime" : "All Anime";
+  document.title = COMPLETED
+    ? "Completed Anime | HugAnime"
+    : state.keyword
+    ? `${state.keyword} \u2013 Browse Anime | HugAnime`
+    : hasFilters(state) ? "Browse Anime | HugAnime" : POPULAR ? "Popular Anime | HugAnime" : "Browse Anime | HugAnime";
+  $("side-sub").textContent = "Ranked by AniList score";
 }
 
 async function load(state) {
+  if (UPDATED) return loadUpdated(state);
+  if (POPULAR) return loadPopular(state);
   if (controller) controller.abort();
   controller = new AbortController();
   const mine = ++requestId;
@@ -382,19 +464,14 @@ async function load(state) {
   pager.hidden = true;
   grid.setAttribute("aria-busy", "true");
   grid.replaceChildren(...skeletonCards(12));
-  $("results-count").textContent = "Loading\u2026";
 
   try {
     const page = await request(toVariables(state, { page: state.page, perPage: PER_PAGE }), controller.signal);
     if (mine !== requestId) return;
 
     const items = page.media || [];
-    const total = page.pageInfo?.total ?? items.length;
-    $("results-count").textContent = total >= 5000 ? "5000+ Items" : `${total.toLocaleString()} ${total === 1 ? "Item" : "Items"}`;
-    grid.replaceChildren(...items.map(animeCard));
+    grid.replaceChildren(...items.map((m) => animeCard(m)));
     grid.setAttribute("aria-busy", "false");
-    const capNote = $("results-note");
-    if (capNote) capNote.hidden = total < 5000;
     loadTop(state);
 
     if (!items.length) {
@@ -407,31 +484,176 @@ async function load(state) {
     console.error("Browse failed:", error);
     grid.replaceChildren();
     grid.setAttribute("aria-busy", "false");
-    $("results-count").textContent = "";
     showMessage("Couldn't load anime right now (" + error.message + ").", () => load(state));
     loadTop(state);
   }
 }
 
-// "Top rated" follows the active filters (but ignores the chosen sort and the page number)
-async function loadTop(state) {
-  const key = JSON.stringify(FIELDS.filter((f) => f !== "sort").map((f) => state[f]));
+async function loadPopular(state) {
+  if (controller) controller.abort();
+  controller = new AbortController();
+  const mine = ++requestId;
+
+  updateTitle(state);
+  message.hidden = true;
+  pager.hidden = true;
+  grid.setAttribute("aria-busy", "true");
+  grid.replaceChildren(...skeletonCards(12));
+  loadTop();
+
+  try {
+    const page = await request(toVariables(state, {
+      page: state.page,
+      perPage: PER_PAGE,
+      minPop: POPULAR_MIN
+    }), controller.signal);
+    if (mine !== requestId) return;
+
+    const items = page.media || [];
+    grid.replaceChildren(...items.map((anime) => animeCard(anime)));
+    grid.setAttribute("aria-busy", "false");
+
+    if (!items.length) {
+      showMessage("No anime match these filters. Try removing one or two.");
+      return;
+    }
+    renderPager({ lastPage: page.pageInfo?.lastPage }, state);
+  } catch (error) {
+    if (error.name === "AbortError" || mine !== requestId) return;
+    console.error("Popular anime browse failed:", error);
+    grid.replaceChildren();
+    grid.setAttribute("aria-busy", "false");
+    showMessage("Couldn't load popular anime right now (" + error.message + ").", () => loadPopular(state));
+  }
+}
+
+/* ---------------------------------------------------------------
+   Updated view (/updated): the newest episode of each anime that aired lately
+   --------------------------------------------------------------- */
+// One entry per anime, with its newest episode. The airing schedule is read in a few pages and kept for a few minutes.
+async function fetchUpdated(signal) {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(UPDATED_CACHE_KEY) || "null");
+    if (saved && Date.now() - saved.at < UPDATED_CACHE_MS && Array.isArray(saved.items)) return saved.items;
+  } catch { /* no cache */ }
+
+  const now = Math.floor(Date.now() / 1000);
+  const variables = (page) => ({ page, perPage: UPDATED_PAGE_SIZE, from: now - UPDATED_DAYS * 86400, to: now });
+  const first = await request(variables(1), signal, UPDATED_QUERY);
+  let rows = first.airingSchedules || [];
+  const lastPage = Math.min(first.pageInfo?.lastPage || 1, UPDATED_MAX_PAGES);
+  if (lastPage > 1) {
+    const rest = await Promise.all(Array.from({ length: lastPage - 1 }, (_, i) =>
+      // a page that fails is skipped: the list is then a little shorter instead of empty
+      request(variables(i + 2), signal, UPDATED_QUERY).then((page) => page.airingSchedules || []).catch(() => [])
+    ));
+    rows = rows.concat(...rest);
+  }
+
+  rows.sort((a, b) => b.airingAt - a.airingAt);   // pages arrived in any order
+  const seen = new Set();
+  const items = [];
+  for (const row of rows) {
+    if (!row.media || seen.has(row.media.id)) continue;   // an anime that aired two episodes keeps only the newest
+    seen.add(row.media.id);
+    items.push({ media: row.media, episode: row.episode, airingAt: row.airingAt });
+  }
+  try { sessionStorage.setItem(UPDATED_CACHE_KEY, JSON.stringify({ at: Date.now(), items })); } catch { /* storage blocked or full */ }
+  return items;
+}
+
+function setupUpdated() {
+  $("browse-title").textContent = "Updated";
+  document.title = "Updated Anime | HugAnime";
+  $("side-sub").textContent = "Ranked by AniList score";
+  form.hidden = true;   // the filters don't apply to the airing list
+  // the menu's current page is "Updated", not "All Anime"
+  document.querySelectorAll(".nav-drawer-link").forEach((link) => {
+    const on = link.getAttribute("href") === "/updated";
+    link.classList.toggle("is-current", on);
+    if (on) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+function setupPopular() {
+  document.querySelectorAll(".nav-drawer-link").forEach((link) => {
+    const on = link.getAttribute("href") === "/popular";
+    link.classList.toggle("is-current", on);
+    if (on) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+function setupCompleted() {
+  const status = $("f-status");
+  status.value = "FINISHED";
+  status.disabled = true;
+  document.querySelectorAll(".nav-drawer-link").forEach((link) => {
+    const on = link.getAttribute("href") === "/completed";
+    link.classList.toggle("is-current", on);
+    if (on) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+async function loadUpdated(state) {
+  if (controller) controller.abort();
+  controller = new AbortController();
+  const mine = ++requestId;
+
+  message.hidden = true;
+  pager.hidden = true;
+  grid.setAttribute("aria-busy", "true");
+  grid.replaceChildren(...skeletonCards(12));
+  loadTop({ page: 1, ...Object.fromEntries(FIELDS.map((f) => [f, ""])) });
+
+  try {
+    const all = await fetchUpdated(controller.signal);
+    if (mine !== requestId) return;
+
+    const items = adultOn() ? all : all.filter((item) => !item.media.isAdult);   // same 18+ switch as the search
+    const lastPage = Math.max(1, Math.ceil(items.length / PER_PAGE));
+    state.page = Math.min(state.page, lastPage);
+    const shown = items.slice((state.page - 1) * PER_PAGE, state.page * PER_PAGE);
+
+    grid.replaceChildren(...shown.map((item) => animeCard(item.media, item)));
+    grid.setAttribute("aria-busy", "false");
+    if (!shown.length) {
+      showMessage("No new episodes have aired in the last few days.");
+      return;
+    }
+    renderPager({ lastPage }, state);
+  } catch (error) {
+    if (error.name === "AbortError" || mine !== requestId) return;
+    console.error("Updated failed:", error);
+    grid.replaceChildren();
+    grid.setAttribute("aria-busy", "false");
+    showMessage("Couldn't load the latest episodes right now (" + error.message + ").", () => loadUpdated(state));
+  }
+}
+
+// Top Anime uses AniList's scored ranking, independent of the current grid filters.
+async function loadTop() {
+  const key = "anilist-top-ranking";
   if (key === topKey) return;
   topKey = key;
 
   topList.replaceChildren(...skeletons(6, "top_card top_card--skeleton"));
   try {
-    const filtered = hasFilters({ ...state, sort: "" });
-    const page = await request(
-      toVariables({ ...state, sort: "SCORE_DESC" }, { page: 1, perPage: TOP_COUNT, minPop: filtered ? null : 30000, adult: false })
-    );
+    const state = Object.fromEntries(FIELDS.map((field) => [field, ""]));
+    const page = await request(toVariables(state, {
+      page: 1,
+      perPage: TOP_COUNT,
+      sort: ["SCORE_DESC"]
+    }));
     if (key !== topKey) return;
-    const items = page.media || [];
-    topList.replaceChildren(...(items.length ? items.map((m, i) => topCard(m, i + 1)) : [el("p", "grid_message", "Nothing to rank for these filters.")]));
+    const ranked = page.media || [];
+    topList.replaceChildren(...(ranked.length ? ranked.map((anime, i) => topCard(anime, i + 1)) : [el("p", "grid_message", "Nothing to rank right now.")]));
   } catch (error) {
     if (key !== topKey) return;
     topKey = "";
-    console.error("Top rated failed:", error);
+    console.error("AniList ranking failed:", error);
     topList.replaceChildren(el("p", "grid_message", "Couldn't load the ranking (" + error.message + ")."));
   }
 }
@@ -486,6 +708,9 @@ $("f-keyword").addEventListener("input", () => {
 $("filter-reset").addEventListener("click", () => {
   clearTimeout(keywordTimer);
   const state = { page: 1, ...Object.fromEntries(FIELDS.map((f) => [f, ""])) };
+  if (POPULAR) state.sort = "START_DATE_DESC";
+  if (COMPLETED) state.sort = "END_DATE_DESC";
+  if (COMPLETED) state.status = "FINISHED";
   fillForm(state);
   writeState(state);
   load(state);
@@ -500,6 +725,9 @@ window.addEventListener("popstate", () => {
 });
 
 buildSelects();
+if (UPDATED) setupUpdated();
+if (POPULAR) setupPopular();
+if (COMPLETED) setupCompleted();
 let savedView = "cards";
 try { savedView = localStorage.getItem(VIEW_KEY) || "cards"; } catch { /* storage blocked */ }
 setView(savedView);

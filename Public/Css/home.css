@@ -134,13 +134,6 @@ a {
   }
 }
 
-.brand:hover .logo-hug,
-.brand:hover .logo-anime,
-.brand:focus-visible .logo-hug,
-.brand:focus-visible .logo-anime {
-  opacity: 0.85;
-}
-
 .brand:focus-visible,
 .nav-drawer-brand:focus-visible {
   border-radius: 6px;
@@ -1423,6 +1416,7 @@ a[role="button"] {
 .spotlight_slide {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   visibility: hidden;
   transform: translateX(-100%); /* slides before the active one wait on the left */
   transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s linear 0.7s;
@@ -1702,62 +1696,6 @@ a[role="button"] {
   .top-anime_skeleton, .top-anime_skeleton-row { animation: none; }
 }
 
-/* ---------- History row: continue-watching cards ---------- */
-.anime-card--history {
-  position: relative;
-}
-
-.history-progress {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 4px;
-  background: rgb(255 255 255 / 20%);
-}
-
-.history-progress span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-}
-
-.history-remove {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  z-index: 2;
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 75%);
-  color: #fff;
-  cursor: pointer;
-  font-size: 1.25rem;
-  line-height: 1;
-  opacity: 0;
-  transition: opacity 0.15s ease, background 0.15s ease;
-}
-
-.anime-card--history:hover .history-remove,
-.history-remove:focus-visible {
-  opacity: 1;
-}
-
-.history-remove:hover {
-  background: #c0392b;
-}
-
-@media (hover: none) {
-  .history-remove {
-    opacity: 1;
-  }
-}
-
 /* ---------- genre sections: a plain grid of 12 cards (2 rows of 6), no scrolling ---------- */
 .row--grid .row_items {
   display: grid;
@@ -1851,122 +1789,211 @@ a[role="button"] {
   min-height: 76px;
 }
 
-/* ---------- Continue Watching (History): level with "Top anime", arrows in the header ---------- */
-.row--history {
-  margin-top: 0;               /* starts at the same height as the Top anime heading */
+/* ---------- Continue Watching: independent wide episode cards ---------- */
+.continue-watching {
+  min-width: 0;
+  margin: 0 0 28px;
 }
 
-.row--history .row_header,
-.top-anime_header {
-  min-height: 44px;            /* same header height on both sides, so the headings line up */
+.continue-watching__header {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
 }
 
-.row--history .row_header {
-  margin: 0 0 14px;
-}
-
-.row--history .row_title {
+.continue-watching__title {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  margin: 0;
+  color: #f4f4f5;
+  font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
-.row_icon {
-  width: 1.15em;
-  height: 1.15em;
+.continue-watching__title svg {
+  width: 1em;
+  height: 1em;
   flex: none;
 }
 
-.row_nav {
-  display: inline-flex;
-  gap: 10px;
+.continue-watching__expand {
   margin-left: auto;
+  color: #f4f4f5;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
 }
 
-.row_nav-btn {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  background: rgb(255 255 255 / 8%);
-  color: #fff;
-  cursor: pointer;
-  transition: background 0.15s ease, opacity 0.15s ease;
-}
+.continue-watching__expand:hover,
+.continue-watching__expand:focus-visible { color: var(--accent, #4ed9ff); }
 
-.row_nav-btn svg {
-  width: 20px;
-  height: 20px;
-}
+.continue-watching__viewport { position: relative; min-width: 0; }
 
-.row_nav-btn:hover:not(:disabled) {
-  background: rgb(255 255 255 / 16%);
-}
-
-.row_nav-btn:disabled {
-  cursor: default;
-  opacity: 0.4;
-}
-
-.row--history .row_items {
-  scrollbar-color: rgb(var(--accent-rgb, 78 217 255) / 60%) transparent;
+.continue-watching__track {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 0 0 10px;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: rgb(var(--accent-rgb, 78 217 255) / 55%) transparent;
   scrollbar-width: thin;
-  padding-bottom: 14px;
 }
 
-.row--history .row_items::-webkit-scrollbar {
+.continue-watching__card {
+  position: relative;
+  flex: 0 0 clamp(260px, 31vw, 360px);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.continue-watching__link { display: block; color: inherit; text-decoration: none; }
+
+.continue-watching__image {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 11px;
+  background: #151515;
+}
+
+.continue-watching__image > img {
   display: block;
-  height: 6px;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
 }
 
-.row--history .row_items::-webkit-scrollbar-track {
-  background: transparent;
+.continue-watching__link:hover .continue-watching__image > img,
+.continue-watching__link:focus-visible .continue-watching__image > img { transform: scale(1.035); }
+
+.continue-watching__episode,
+.continue-watching__time {
+  position: absolute;
+  z-index: 1;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgb(10 12 14 / 88%);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
-.row--history .row_items::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgb(var(--accent-rgb, 78 217 255) / 55%);
-}
+.continue-watching__episode { top: 10px; left: 10px; }
+.continue-watching__time { right: 10px; bottom: 10px; }
 
-.row--history .row_items::-webkit-scrollbar-thumb:hover {
-  background: var(--accent, #4ed9ff);
-}
-
-/* play icon over the poster on hover */
-.history-play {
+.continue-watching__play {
   position: absolute;
   top: 50%;
   left: 50%;
   display: grid;
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   place-items: center;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 62%);
   color: #fff;
   opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, -50%) scale(0.85);
+  transform: translate(-50%, -50%) scale(0.9);
   transition: opacity 0.18s ease, transform 0.18s ease;
-  filter: drop-shadow(0 2px 8px rgb(0 0 0 / 60%));
 }
 
-.history-play svg {
-  width: 100%;
-  height: 100%;
-}
-
-.anime-card--history:hover .history-play,
-.anime-card--history .anime-card_link:focus-visible .history-play {
+.continue-watching__play svg { width: 21px; height: 21px; }
+.continue-watching__link:hover .continue-watching__play,
+.continue-watching__link:focus-visible .continue-watching__play {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
 }
 
-/* the title stays white on hover */
-.anime-card--history:hover .anime-card_title,
-.anime-card--history .anime-card_link:focus-visible .anime-card_title {
+.continue-watching__progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: rgb(255 255 255 / 28%);
+}
+
+.continue-watching__progress span { display: block; height: 100%; background: #f04452; }
+
+.continue-watching__name {
+  overflow: hidden;
+  margin: 9px 2px 0;
+  color: #f4f4f5;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.continue-watching__remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 75%);
   color: #fff;
+  cursor: pointer;
+  font-size: 1.1rem;
+  opacity: 0;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.continue-watching__remove:hover { background: #c0392b; }
+.continue-watching__card:hover .continue-watching__remove,
+.continue-watching__remove:focus-visible { opacity: 1; }
+
+.continue-watching__arrow {
+  position: absolute;
+  z-index: 2;
+  top: calc((100% - 12px) / 2);
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgb(240 68 82 / 55%);
+  border-radius: 50%;
+  background: rgb(12 14 17 / 88%);
+  color: #fff;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.continue-watching__arrow svg { width: 18px; height: 18px; }
+.continue-watching__arrow:hover:not(:disabled) { background: #f04452; }
+.continue-watching__arrow:disabled { opacity: 0; pointer-events: none; }
+.continue-watching__arrow--left { left: -14px; }
+.continue-watching__arrow--right { right: -14px; }
+
+@media (max-width: 768px) {
+  .continue-watching { margin-bottom: 22px; }
+  .continue-watching__header { min-height: 38px; }
+  .continue-watching__track { gap: 12px; }
+  .continue-watching__card { flex-basis: clamp(230px, 76vw, 290px); }
+  .continue-watching__arrow { display: none; }
+}
+
+@media (hover: none) {
+  .continue-watching__remove { opacity: 1; }
+  .continue-watching__play { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .continue-watching__image > img,
+  .continue-watching__play { transition: none; }
 }
 
 /* History is removed completely (no title, no space) until there is something to continue */
@@ -1974,12 +2001,14 @@ a[role="button"] {
   display: none;
 }
 
+.continue-watching[hidden] { display: none; }
+
 /* ...and then the next section (Trending) moves up and lines up with the Top anime heading */
-.row--history[hidden] + .row {
+.continue-watching[hidden] + .row {
   margin-top: 0;
 }
 
-.row--history[hidden] + .row .row_header {
+.continue-watching[hidden] + .row .row_header {
   min-height: 44px;
   margin-bottom: 14px;
 }

@@ -227,18 +227,13 @@ a {
   color: var(--accent);
 }
 
-/* ---------- count + layout toggle ---------- */
+/* ---------- layout toggle ---------- */
 .results_bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   margin-bottom: 14px;
-}
-
-.results_count {
-  margin: 0;
-  color: var(--muted);
 }
 
 .view_toggle {
@@ -575,17 +570,23 @@ a {
     transition: none !important;
   }
 }
-/* note shown when AniList stops returning results after 5,000 matches */
-.results_note {
-  margin: 0 0 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--line, rgb(255 255 255 / 8%));
-  border-radius: 8px;
-  background: rgb(255 255 255 / 4%);
-  color: #a1a1aa;
-  font-size: 0.85rem;
+
+/* ---------- Updated view (/updated) ---------- */
+.filters[hidden] {
+  display: none;
 }
 
-.results_note[hidden] {
-  display: none;
+/* "Episode 12 · 2h ago" under the title of a card */
+.anime-card_update {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted, #8a8a92);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.anime-card_update strong {
+  color: rgb(var(--accent-rgb, 78 217 255));
+  font-weight: 700;
 }

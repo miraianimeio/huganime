@@ -170,6 +170,13 @@ button { font: inherit; }
 
 .lib_pill.is-active { color: #0b0b0d; background: var(--accent); }
 
+.lib_status-filters {
+  padding-left: 12px;
+  border-left: 1px solid var(--lib-line);
+}
+
+.lib_status-filters .lib_pill.is-active { color: #0b0b0d; }
+
 .lib_sort {
   display: flex;
   align-items: center;
@@ -207,8 +214,6 @@ button { font: inherit; }
   letter-spacing: -0.01em;
 }
 
-.lib_group-title span { color: var(--lib-muted); font-size: 0.82rem; font-weight: 600; }
-
 .lib_grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
@@ -216,6 +221,7 @@ button { font: inherit; }
 }
 
 .lib_card { position: relative; min-width: 0; }
+.lib_card.is-complete .lib_poster { border-color: rgb(74 222 128 / 38%); }
 
 .lib_link {
   display: block;
@@ -263,6 +269,27 @@ button { font: inherit; }
 }
 
 .lib_badge--accent { color: #0b0b0d; background: var(--accent); }
+
+.lib_status-badge {
+  position: absolute;
+  z-index: 1;
+  right: auto;
+  bottom: 8px;
+  left: 8px;
+  padding: 4px 8px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 999px;
+  color: #f4f4f5;
+  background: rgb(0 0 0 / 76%);
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+.lib_card.is-complete .lib_status-badge {
+  border-color: rgb(74 222 128 / 35%);
+  color: #bbf7d0;
+  background: rgb(20 83 45 / 88%);
+}
 
 .lib_play {
   position: absolute;
@@ -321,6 +348,52 @@ button { font: inherit; }
 
 @media (hover: none) {
   .lib_remove { opacity: 1; }
+}
+
+.lib_complete {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 9px;
+  padding: 0 10px;
+  border: 1px solid var(--lib-line);
+  border-radius: 8px;
+  color: #d4d4d8;
+  background: var(--lib-panel);
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 700;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+
+.lib_complete::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.lib_complete:hover,
+.lib_complete:focus-visible {
+  border-color: rgb(var(--accent-rgb) / 55%);
+  color: #fff;
+  outline: 0;
+}
+
+.lib_complete.is-complete {
+  border-color: rgb(74 222 128 / 35%);
+  color: #bbf7d0;
+  background: rgb(20 83 45 / 28%);
+}
+
+.lib_complete.is-complete::before {
+  border-color: #4ade80;
+  background: #4ade80;
+  box-shadow: inset 0 0 0 3px #102015;
 }
 
 .lib_name {
@@ -406,7 +479,35 @@ button { font: inherit; }
 
 @media (max-width: 520px) {
   .lib_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lib_bar { flex-direction: column; align-items: flex-start; }
+  .lib_bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px 10px;
+    padding: 8px;
+  }
+  .lib_filters { gap: 5px; }
+  .lib_filters:first-child { grid-column: 1 / -1; }
+  .lib_status-filters {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .lib_pill {
+    padding: 4px 9px;
+    font-size: 0.7rem;
+  }
+  .lib_sort {
+    justify-self: end;
+    gap: 5px;
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+  .lib_sort select {
+    max-width: 118px;
+    height: 28px;
+    padding: 0 7px;
+    font-size: 0.68rem;
+  }
   .lib_btn span { display: none; }
 }
 

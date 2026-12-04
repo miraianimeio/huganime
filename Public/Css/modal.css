@@ -46,6 +46,8 @@
 
 .anime-modal-card:focus { outline: 0; }
 
+.anime-modal-swipe-handle { display: none; }
+
 .anime-modal-card::-webkit-scrollbar { width: 6px; }
 .anime-modal-card::-webkit-scrollbar-track { background: #0d151c; }
 .anime-modal-card::-webkit-scrollbar-thumb { background: rgb(var(--accent-rgb, 78 217 255) / 55%); border-radius: 4px; }
@@ -222,6 +224,8 @@
 .modal-placeholder { color: #64748b; font-size: 12px; grid-column: 1 / -1; }
 
 .anime-modal-va-section { padding: 18px 28px; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+.anime-modal-va-section .section-header { flex-wrap: wrap; }
+.modal-cast-language { margin-left: auto; }
 .anime-modal-va-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
 
 .va-card {
@@ -234,6 +238,8 @@
   border: 1px solid rgba(255, 255, 255, 0.03);
 }
 .va-person { display: flex; align-items: center; gap: 10px; }
+.va-actors { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.va-actor { gap: 6px; justify-content: flex-end; }
 .va-person img {
   width: 38px;
   height: 38px;
@@ -241,8 +247,10 @@
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
+.va-person.va-actor img { width: 30px; height: 30px; }
 .va-info { display: flex; flex-direction: column; }
 .va-char-name { color: #f1f5f9; font-size: 12px; font-weight: 600; line-height: 1.2; }
+.va-actor-language { color: #94a3b8; font-size: 9px; line-height: 1.1; }
 .va-actor-name { color: #ffffff; font-size: 11px; margin-top: 2px; }
 
 .anime-modal-similar-section { padding: 18px 28px 24px; border-top: 1px solid rgba(255, 255, 255, 0.05); }
@@ -274,6 +282,19 @@
 }
 
 @media (max-width: 600px) {
+  .anime-modal-swipe-handle {
+    display: block;
+    position: absolute;
+    z-index: 11;
+    top: 8px;
+    left: 50%;
+    width: 42px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 70%);
+    transform: translateX(-50%);
+    box-shadow: 0 1px 5px rgb(0 0 0 / 45%);
+  }
   .anime-modal-body { flex-direction: column; align-items: center; text-align: center; margin-top: -40px; }
   .anime-modal-details { margin-top: 8px; align-items: center; }
   .anime-modal-actions { justify-content: center; }

@@ -291,19 +291,19 @@ a {
   width: 12px;
   height: 12px;
   place-items: center;
-  border: 2px solid currentColor;
-  border-radius: 3px;
+  border: 0;
+  border-radius: 2px;
+  background: currentColor;
 }
 
 .ctrl[aria-pressed="true"] .ctrl_box {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: transparent;
 }
 
 .ctrl[aria-pressed="true"] .ctrl_box::after {
   width: 3px;
   height: 7px;
-  border: solid var(--on-accent);
+  border: solid currentColor;
   border-width: 0 2px 2px 0;
   content: "";
   transform: translateY(-1px) rotate(45deg);
@@ -797,30 +797,47 @@ a {
   }
 
   .console_filters {
-    gap: 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 1.1fr) 30px;
+    gap: 6px;
   }
 
   .field {
-    flex: 1 1 calc(50% - 8px);
+    min-width: 0;
   }
 
   .field select {
     width: 100%;
     min-width: 0;
+    height: 36px;
+    padding: 0 5px;
+    font-size: clamp(0.66rem, 2.5vw, 0.78rem);
   }
 
-  /* row 1: the two dropdowns; row 2: "Find number" with the grid toggle beside it */
   .field--search {
-    flex: 1 1 calc(100% - 64px);
+    grid-column: auto;
     min-width: 0;
     max-width: none;
     margin-left: 0;
-    order: 4;
+  }
+
+  .field--search input {
+    width: 100%;
+    height: 36px;
+    min-width: 0;
+    padding: 0 5px;
+    font-size: clamp(0.66rem, 2.5vw, 0.78rem);
   }
 
   .view-toggle {
-    order: 5;
-    flex: none;
+    grid-column: 4;
+    width: 30px;
+    height: 36px;
+  }
+
+  .view-toggle svg {
+    width: 16px;
+    height: 16px;
   }
 
   .ep-grid {
@@ -881,7 +898,6 @@ a {
   .ctrl_box {
     width: clamp(10px, 3vw, 13px);
     height: clamp(10px, 3vw, 13px);
-    border-width: 2px;
   }
 
   /* phones: drop Expand, Prev and Next to give the rest more room */
@@ -911,6 +927,21 @@ a {
 }
 
 @media (max-width: 340px) {
+  .console_filters {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 1.1fr) 28px;
+    gap: 3px;
+  }
+
+  .view-toggle {
+    width: 28px;
+  }
+
+  .field select,
+  .field input {
+    padding-inline: 3px;
+    font-size: 0.66rem;
+  }
+
   .ctrl {
     padding: 0 2px;
     gap: 3px;

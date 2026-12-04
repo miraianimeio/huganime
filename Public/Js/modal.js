@@ -7,6 +7,8 @@
   const API = "https://graphql.anilist.co";
   const LIST_KEY = "huganime-list"; // "Add to List" is saved in this browser
   const PLACEHOLDER = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+  const MAIN_CHARACTER_LIMIT = 6;
+  const SUPPORTING_CHARACTER_LIMIT = 4;
 
   const QUERY = `
     query ($id: Int) {
@@ -26,10 +28,18 @@
         genres
         trailer { id site }
         nextAiringEpisode { episode }
-        characters(role: MAIN, sort: [RELEVANCE], perPage: 6) {
+        mainCharacters: characters(role: MAIN, sort: [RELEVANCE], perPage: ${MAIN_CHARACTER_LIMIT}) {
           edges {
             node { id name { full } image { large } }
-            voiceActors(language: JAPANESE) { id name { full } image { large } }
+            japaneseVoiceActors: voiceActors(language: JAPANESE) { id name { full } image { large } }
+            englishVoiceActors: voiceActors(language: ENGLISH) { id name { full } image { large } }
+          }
+        }
+        supportingCharacters: characters(role: SUPPORTING, sort: [RELEVANCE], perPage: ${SUPPORTING_CHARACTER_LIMIT}) {
+          edges {
+            node { id name { full } image { large } }
+            japaneseVoiceActors: voiceActors(language: JAPANESE) { id name { full } image { large } }
+            englishVoiceActors: voiceActors(language: ENGLISH) { id name { full } image { large } }
           }
         }
         recommendations(sort: RATING_DESC, perPage: 12) {
@@ -76,8 +86,14 @@
   const isInList = (id) => readList().some((x) => String(x.id) === String(id));
   function addToList(item) {
     try {
-      const list = readList().filter((x) => x.id !== item.id);
-      list.unshift(item);
+      const current = readList();
+      const existing = current.find((x) => String(x.id) === String(item.id));
+      const list = current.filter((x) => String(x.id) !== String(item.id));
+      list.unshift({
+        ...item,
+        completed: Boolean(existing?.completed),
+        completedAt: existing?.completedAt || null,
+      });
       store()?.setItem(LIST_KEY, JSON.stringify(list));
     } catch { /* storage blocked */ }
   }
@@ -109,9 +125,28 @@
     throw new Error("Rate limited");
   }
 
+  function normalizeCharacters(edges) {
+    return (edges || [])
+      .filter((e) => e.node)
+      .map((e) => ({
+        name: e.node.name?.full || "",
+        image: e.node.image?.large || "",
+        voiceActors: [
+          ["Japanese", e.japaneseVoiceActors?.[0]],
+          ["English Dub", e.englishVoiceActors?.[0]],
+        ].filter(([, actor]) => actor).map(([language, actor]) => ({
+          language,
+          name: actor.name?.full || "",
+          image: actor.image?.large || "",
+        })),
+      }));
+  }
+
   // AniList -> the shape the modal uses
   function normalize(m) {
     const next = m.nextAiringEpisode?.episode;
+    const mainCharacters = normalizeCharacters(m.mainCharacters?.edges);
+    const supportingCharacters = normalizeCharacters(m.supportingCharacters?.edges);
     return {
       id: m.id,
       url: m.siteUrl,
@@ -130,15 +165,7 @@
       description: cleanText(m.description),
       score: m.averageScore ? (m.averageScore / 10).toFixed(1) : "",
       genres: m.genres || [],
-      characters: (m.characters?.edges || [])
-        .filter((e) => e.node)
-        .map((e) => ({
-          name: e.node.name?.full || "",
-          image: e.node.image?.large || "",
-          voiceActor: e.voiceActors?.[0]
-            ? { name: e.voiceActors[0].name?.full || "", image: e.voiceActors[0].image?.large || "" }
-            : null,
-        })),
+      characters: [...mainCharacters, ...supportingCharacters],
       recommendations: (m.recommendations?.nodes || [])
         .map((n) => n.mediaRecommendation)
         .filter((r) => r && !r.isAdult)
@@ -169,6 +196,7 @@
   // ---------- markup ----------
   const MODAL_MARKUP = `
   <div class="anime-modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+    <span class="anime-modal-swipe-handle" aria-hidden="true"></span>
     <span class="anime-modal-close" id="close-expanded-modal" role="button" tabindex="0" aria-label="Close">&times;</span>
     <div class="modal-loading" id="modalLoading"><div class="modal-spinner"></div></div>
     <div class="anime-modal-banner" id="modal-banner"></div>
@@ -203,7 +231,11 @@
     <div class="anime-modal-va-section">
       <div class="section-header">
         <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
-        Main Characters &amp; Voice Actors
+        Main &amp; Supporting Characters
+        <div class="nav-lang modal-cast-language" role="radiogroup" aria-label="Voice actor language">
+          <button class="nav-lang-option" type="button" role="radio" aria-checked="true" data-cast-language="JP" title="Japanese voice actors">JP</button>
+          <button class="nav-lang-option" type="button" role="radio" aria-checked="false" data-cast-language="EN" title="English dub actors">EN</button>
+        </div>
       </div>
       <div class="anime-modal-va-grid" id="modal-va-container"></div>
     </div>
@@ -216,23 +248,30 @@
     </div>
   </div>`;
 
-  function renderCharacterCards(characters) {
+  function renderCharacterCards(characters, language) {
     if (!characters || characters.length === 0) {
-      return raw('<p class="modal-placeholder">No voice actor details available.</p>');
+      return raw('<p class="modal-placeholder">No character details available.</p>');
     }
-    return raw(characters.map((c) => html`
+    const actorLanguage = language === "EN" ? "English Dub" : "Japanese";
+    return raw(characters.map((c) => {
+      const actor = c.voiceActors.find((item) => item.language === actorLanguage);
+      return html`
       <div class="va-card">
         <div class="va-person">
           <img src="${safeUrl(c.image) || PLACEHOLDER}" alt="${c.name}" loading="lazy">
           <div class="va-info">
             <span class="va-char-name">${c.name}</span>
-            <span class="va-actor-name">${c.voiceActor?.name || "N/A"}</span>
           </div>
         </div>
-        ${c.voiceActor?.image
-          ? html`<div class="va-person"><img src="${safeUrl(c.voiceActor.image)}" alt="${c.voiceActor.name}" loading="lazy"></div>`
-          : ""}
-      </div>`).join(""));
+        <div class="va-actors">
+          ${actor?.image ? html`<div class="va-person va-actor"><img src="${safeUrl(actor.image)}" alt="" loading="lazy"></div>` : ""}
+          <div class="va-info">
+            <span class="va-actor-language">${language === "EN" ? "English Dub" : "Japanese"}</span>
+            <span class="va-actor-name">${actor?.name || "Not listed"}</span>
+          </div>
+        </div>
+      </div>`;
+    }).join(""));
   }
 
   // ---------- modal ----------
@@ -252,8 +291,24 @@
     const listButton = byId("modal-list-btn");
     const listText = byId("modal-list-text");
     let currentAnimeId = null;
+    let currentAnime = null;
+    let castLanguage = "JP";
     let lastFocus = null;
     let scrollLocked = false;
+    let swipeStart = null;
+    const castLanguageButtons = [...overlay.querySelectorAll("[data-cast-language]")];
+
+    function renderCurrentCharacters() {
+      if (currentAnime) {
+        byId("modal-va-container").innerHTML = renderCharacterCards(currentAnime.characters, castLanguage);
+      }
+    }
+
+    castLanguageButtons.forEach((button) => button.addEventListener("click", () => {
+      castLanguage = button.dataset.castLanguage;
+      castLanguageButtons.forEach((option) => option.setAttribute("aria-checked", String(option === button)));
+      renderCurrentCharacters();
+    }));
 
     function setBanner(url) {
       const u = safeUrl(url);
@@ -284,6 +339,7 @@
       animeId = Number(animeId);
       if (!animeId) return;
       currentAnimeId = animeId;
+      currentAnime = null;
       updateListButton();
 
       // show what we already know right away, then fill in the rest
@@ -317,6 +373,7 @@
       try {
         const anime = await getAnime(animeId);
         if (currentAnimeId !== animeId) return;
+        currentAnime = anime;
 
         byId("modal-title").textContent = anime.displayTitle;
         byId("modal-native-title").textContent = anime.native;
@@ -337,7 +394,7 @@
         const watch = (window.HugModal && window.HugModal.watchUrl) || defaultWatchUrl;
         byId("modal-play-btn").href = watch(anime) || defaultWatchUrl(anime);
 
-        byId("modal-va-container").innerHTML = renderCharacterCards(anime.characters.slice(0, 6));
+        renderCurrentCharacters();
 
         const similar = anime.recommendations.slice(0, 6);
         byId("modal-similar-container").innerHTML = similar.length === 0
@@ -429,6 +486,25 @@
     });
 
     closeBtn.addEventListener("click", close);
+    cardEl.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "touch" || !window.matchMedia("(max-width: 600px)").matches) return;
+      if (!event.target.closest(".anime-modal-swipe-handle, .anime-modal-banner")) return;
+      swipeStart = {
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        scrollTop: cardEl.scrollTop,
+      };
+    });
+    cardEl.addEventListener("pointerup", (event) => {
+      if (!swipeStart || event.pointerId !== swipeStart.pointerId) return;
+      const start = swipeStart;
+      swipeStart = null;
+      const deltaX = event.clientX - start.x;
+      const deltaY = event.clientY - start.y;
+      if (start.scrollTop === 0 && cardEl.scrollTop === 0 && deltaY >= 80 && deltaY > Math.abs(deltaX) * 1.25) close();
+    });
+    cardEl.addEventListener("pointercancel", () => { swipeStart = null; });
     overlay.addEventListener("click", (event) => {
       if (event.target === overlay) close();
     });

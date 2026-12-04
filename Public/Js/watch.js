@@ -14,6 +14,7 @@ const SERVER_LIST = [
   { id: "vidplay", label: "Vidplay" },
   { id: "dghg", label: "HD-1" }
 ];
+const AUTO_SELECT_SERVERS = SERVER_LIST.filter(({ id }) => id !== "dghg");
 
 // Servers whose URL needs MegaPlay's own episode id (looked up by the server, see anikoto.js)
 const LOOKUP_SERVERS = new Set(["s2", "vs2", "vidplay"]);
@@ -39,6 +40,9 @@ export const state = {
   animeId: 0,
   malId: null,
   currentEpisode: 1,
+  currentTime: 0,
+  duration: 0,
+  resumeTime: 0,
   totalEpisodes: 0,
   activeServer: SERVER_LIST[0].id,
   language: "sub",
@@ -54,6 +58,7 @@ export const state = {
 
 const prefs = { autoPlay: false, autoNext: true, autoSkip: false, compact: false, ...readJson(PREFS_KEY, {}) };
 const savePrefs = () => writeJson(PREFS_KEY, prefs);
+let lastHistoryWrite = 0;
 
 
 const $ = (id) => document.getElementById(id);
@@ -174,17 +179,6 @@ function partFor(episode) {
 }
 
 // /s2-debug page for the current anime + episode (shows how the server matched, or failed to match, it on Anikoto)
-function s2DebugUrl() {
-  const a = state.anime;
-  const part = partFor(state.currentEpisode);
-  const query = new URLSearchParams({ animeId: part.animeId, episode: part.episode });
-  if (part.malId) query.set("malId", part.malId);
-  for (const title of [a?.title?.english, a?.title?.romaji, a?.title?.native, ...(a?.synonyms || [])]) {
-    if (title) query.append("title", title);
-  }
-  return `/s2-debug?${query}`;
-}
-
 // The episode's own picture (Kitsu, ani.zip or AniList) behind the play button, until the video starts.
 function episodeThumb(n) {
   return safeUrl(state.episodeDetails.get(n)?.thumb) || safeUrl(anilistEpisodes().get(n)?.thumb) || "";
@@ -274,10 +268,11 @@ async function episodeInfo() {
   return first;
 }
 
-async function startPlayback() {
+async function startPlayback({ forceTrailer = false } = {}) {
   const run = ++playbackRun;
   const a = state.anime;
   const part = partFor(state.currentEpisode);
+  const trailerOnly = forceTrailer || noAvailableServers();
   const ctx = {
     server: state.activeServer,
     language: state.language,
@@ -289,40 +284,21 @@ async function startPlayback() {
   };
 
   setLoading(true);
-  let lookupNote = "";
-  let lookupHref = "";
-  if (LOOKUP_SERVERS.has(ctx.server)) {
-    showNote("Finding the stream...");
+  if (!trailerOnly && LOOKUP_SERVERS.has(ctx.server)) {
     const info = await episodeInfo().catch(() => null);
     if (run !== playbackRun) return; // the viewer changed episode / server while we were looking
-    showNote("");
     ctx.episodeId = info?.episodeId || "";
-    if (!ctx.episodeId) {
-      if (info) lookupHref = s2DebugUrl();
-      const name = SERVER_LIST.find((s) => s.id === ctx.server)?.label || "This server";
-      lookupNote = !info
-        ? `${name} could not be reached (is the HugAnime server running with npm start?), so the official trailer is playing.`
-        : info.transient
-          ? (info.lastError
-              ? `${name} is having trouble downloading its episode list (${info.lastError}), so the official trailer is playing for now.`
-              : `${name} is still downloading its episode list${info.progress?.series ? ` (${info.progress.series} anime so far)` : ""}, so the official trailer is playing. Try again in a few minutes.`)
-          : `${name} does not have this episode, so the official trailer is playing.`;
-    }
   }
 
-  let src = resolveSource(ctx);
+  let src = trailerOnly ? "" : resolveSource(ctx);
   const playingTrailer = !src;
-  let note = "";
   if (!src) {
     src = trailerSource();
-    note = src
-      ? (lookupNote || "No stream is set up for this server yet, so the official trailer is playing.")
-      : "No video source is available for this episode yet.";
-  }
-  if (!src) {
-    setLoading(false);
-    showNote(note, lookupHref);
-    return;
+    if (!src) {
+      setLoading(false);
+      showNote("No video source is available for this episode yet.");
+      return;
+    }
   }
 
   const frame = document.createElement("iframe");
@@ -346,32 +322,46 @@ async function startPlayback() {
   els.play.hidden = true;
   state.playing = true;
   paintPoster();
-  showNote(note, note === lookupNote ? lookupHref : "");
+  showNote("");
   if (playingTrailer) autoSkipper.stop(); else armAutoSkip(ctx.server);
   recordProgress();
 }
 
-export function refreshPlayer({ autostart = false } = {}) {
+export function refreshPlayer({ autostart = false, forceTrailer = false } = {}) {
   teardownPlayer();
-  if (autostart || prefs.autoPlay) startPlayback();
+  if (autostart || prefs.autoPlay || forceTrailer || noAvailableServers()) {
+    startPlayback({ forceTrailer: forceTrailer || noAvailableServers() });
+  }
 }
 
-export function recordProgress() {
+export function recordProgress(tick = null) {
   const a = state.anime;
   if (!a) return;
+  if (tick) {
+    state.currentTime = tick.time;
+    if (tick.duration > 0) state.duration = tick.duration;
+  }
+  const now = Date.now();
+  if (tick && now - lastHistoryWrite < 8000) return;
   saveWatchHistoryEntry({
     id: state.animeId,
     malId: state.malId,
     title: a.displayTitle,
     titles: window.HugTitle.pairFor(a.displayTitle),
     poster: a.cover,
+    episodeImage: episodeThumb(state.currentEpisode),
     episode: state.currentEpisode,
+    currentTime: state.currentTime,
+    duration: state.duration,
     totalEpisodes: state.totalEpisodes || null,
     server: state.activeServer,   // last server used for THIS anime (e.g. "byfms")
     language: state.language,     // and sub / dub
-    updatedAt: Date.now()
+    updatedAt: now
   });
+  lastHistoryWrite = now;
 }
+
+window.addEventListener("pagehide", () => recordProgress());
 
 // Address of an anime: /watch/love-chunibyo-and-other-delusions-take-on-me/ep-1   (no id in it; server.js serves the page for it).
 // The title words are turned back into the anime by searching AniList; the answer is remembered in this browser
@@ -426,6 +416,11 @@ export function goToEpisode(n, { autostart = false } = {}) {
   let ep = Math.floor(Number(n));
   if (!Number.isFinite(ep) || ep < 1) ep = 1;
   if (state.totalEpisodes && ep > state.totalEpisodes) ep = state.totalEpisodes;
+  if (ep !== state.currentEpisode) {
+    state.currentTime = 0;
+    state.duration = 0;
+    state.resumeTime = 0;
+  }
   state.currentEpisode = ep;
   // the old episode's answers don't apply any more: hide every server until this episode has been checked
   state.availability = {};
@@ -506,7 +501,18 @@ window.addEventListener("message", (event) => {
   let data = event.data;
   if (typeof data === "string") { try { data = JSON.parse(data); } catch { return; } }
   const tick = readPlayerTime(data);
-  if (tick && prefs.autoSkip) autoSkipper.onTime(tick.time, tick.duration);
+  if (tick) {
+    let progress = tick;
+    if (state.resumeTime > 0) {
+      if (tick.time < state.resumeTime - 5) {
+        postSeek(state.resumeTime);
+        progress = { ...tick, time: state.resumeTime };
+      }
+      state.resumeTime = 0;
+    }
+    recordProgress(progress);
+    if (prefs.autoSkip) autoSkipper.onTime(tick.time, tick.duration);
+  }
   const ended = data && (data.event === "ended" || data.type === "ended" || data.event === "complete");
   if (ended && prefs.autoNext && state.currentEpisode < state.totalEpisodes) {
     goToEpisode(state.currentEpisode + 1, { autostart: true });
@@ -522,8 +528,15 @@ function serverUsable(serverId, language) {
   if (!state.checked) return false;
   const values = Object.values(state.availability);
   const answer = state.availability[`${serverId}:${language}`];
-  if (!values.some((v) => v === true)) return answer !== false;
+  if (answer === false) return false;
+  if (!values.some((v) => v === true)) return true;
   return answer === true;
+}
+
+function noAvailableServers() {
+  return state.checked && SERVER_LIST.every(({ id }) =>
+    ["sub", "dub"].every((language) => state.availability[`${id}:${language}`] === false)
+  );
 }
 
 function renderServers() {
@@ -574,13 +587,38 @@ async function refreshAvailability() {
   const run = ++availabilityRun;
   const episode = state.currentEpisode;
 
-  const [checked, info] = await Promise.all([
-    (() => { const part = partFor(episode); return checkAvailability({ animeId: part.animeId, malId: part.malId, episode: part.episode }); })().catch(() => null),
-    episodeInfo().catch(() => null)
-  ]);
+  if (state.anime?.status === "NOT_YET_RELEASED" || state.anime?.availableEpisodes === 0) {
+    state.availability = Object.fromEntries(
+      SERVER_LIST.flatMap(({ id }) => ["sub", "dub"].map((language) => [`${id}:${language}`, false]))
+    );
+    state.checked = true;
+    renderServers();
+    refreshPlayer({ autostart: true, forceTrailer: true });
+    return;
+  }
+
+  const infoPromise = episodeInfo().catch(() => null);
+  const part = partFor(episode);
+  const checked = await checkAvailability({
+    animeId: part.animeId,
+    malId: part.malId,
+    episode: part.episode
+  }).catch(() => null);
   if (run !== availabilityRun || episode !== state.currentEpisode) return; // user moved on
 
   const result = { ...(checked || {}) };
+  for (const id of LOOKUP_SERVERS) {
+    result[`${id}:sub`] = null;
+    result[`${id}:dub`] = null;
+  }
+  state.availability = result;
+  state.checked = true;
+  renderServers();
+  reconcileServerSelection();
+
+  const info = await infoPromise;
+  if (run !== availabilityRun || episode !== state.currentEpisode) return;
+
   // S-2 is hidden only when the lookup gave a final "no". If the lookup could not answer (service unreachable,
   // catalog still loading, API error) S-2 stays visible instead of flashing in and vanishing.
   // VidStream-1, VidStream-2 and Vidplay all use the same Anikoto episode id, so they share this answer.
@@ -596,10 +634,16 @@ async function refreshAvailability() {
       result[`${id}:dub`] = info.hasDub === false ? false : info.hasDub === true ? true : null;
     }
   }
-
   state.availability = result;
-  state.checked = true;
   renderServers();
+  reconcileServerSelection(true);
+}
+
+function reconcileServerSelection(final = false) {
+  if (final && noAvailableServers()) {
+    refreshPlayer({ autostart: true, forceTrailer: true });
+    return;
+  }
 
   if (serverUsable(state.activeServer, state.language)) return;
 
@@ -609,7 +653,7 @@ async function refreshAvailability() {
   const confirmed = (id, language) => state.availability[`${id}:${language}`] === true;
   for (const strict of [true, false]) {
     for (const language of order) {
-      const next = SERVER_LIST.find((server) => serverUsable(server.id, language) && (!strict || confirmed(server.id, language)));
+      const next = AUTO_SELECT_SERVERS.find((server) => serverUsable(server.id, language) && (!strict || confirmed(server.id, language)));
       if (next) {
         state.language = language;
         state.activeServer = next.id;
@@ -646,13 +690,13 @@ const validServer = (language, id) =>
 //  2. the last server picked on any anime, else the default.
 function restoreServer() {
   const saved = getWatchHistory().find((item) => String(item.id) === String(state.animeId));
-  if (saved && validServer(saved.language, saved.server)) {
+  if (saved && saved.server !== "dghg" && validServer(saved.language, saved.server)) {
     state.language = saved.language;
     state.activeServer = saved.server;
     return;
   }
   const [language, id] = String(readString(STORAGE_KEYS.selectedServer, "") || "").split(":");
-  if (validServer(language, id)) {
+  if (id !== "dghg" && validServer(language, id)) {
     state.language = language;
     state.activeServer = id;
   }
@@ -919,6 +963,7 @@ function mergeEpisodeDetail(n, d) {
     thumb: cur.thumb || d.thumb || "",
     aired: cur.aired || d.aired || ""
   });
+  if (n === state.currentEpisode && d.thumb && state.anime) recordProgress();
 }
 
 // ---- ani.zip (free, no key): TheTVDB's episode titles, descriptions, screenshots and air dates, looked up by AniList id.
@@ -1365,6 +1410,9 @@ async function init() {
   try { slug = slugify(decodeURIComponent(wanted?.[1] || "")); } catch { /* bad address: treated as no anime */ }
   state.animeId = Number(params.get("id")) || 0;
   state.currentEpisode = Math.max(1, Math.floor(Number(wanted?.[2] || params.get("ep"))) || 1);
+  state.resumeTime = Math.max(0, Number(params.get("t")) || 0);
+  state.currentTime = state.resumeTime;
+  state.duration = Math.max(0, Number(params.get("d")) || 0);
   state.rangeStart = Math.floor((state.currentEpisode - 1) / RANGE_SIZE) * RANGE_SIZE + 1;
 
   restoreServer();

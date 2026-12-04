@@ -61,3 +61,13 @@ The footer's **Status** link opens `/status` (always without `.html`; `/status.h
 - The bars are one day each (UTC), newest on the right, kept per server in `data/.status-history.json`. Days when the server was off have no bar.
 - The checks run from the machine that runs `npm start`, so they say "reachable from the server", not "reachable from every visitor".
 - To rename a server or add one, edit `SERVERS` in `status.js` (the names follow `SERVER_LIST` in `Public/Js/watch.js`).
+
+## Updated page
+The menu's **Updated** entry opens `/updated`, which is the same `all-anime-index.html` page (`server.js` serves it for that address).
+`Js/filter.js` sees the address and lists the anime by the episode that aired most recently, newest first. The data is AniList's airing schedule
+(the last few days, read in a few pages and kept for 5 minutes), one card per anime. Each card shows its newest episode ("EP 12 · 2h ago")
+and opens `/watch?id=<anime>&ep=<that episode>` directly. The 18+ switch of the search applies here too. The filters are hidden on this page.
+
+## Popular page
+The sidebar's **Popular** entry opens `/popular`, which uses the same layout as `all-anime-index.html`.
+`Js/filter.js` loads anime from AniList, sorted by score with a minimum popularity threshold to distinguish the listing from All Anime. The shared Top Anime ranking also uses AniList.

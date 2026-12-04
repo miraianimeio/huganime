@@ -30,8 +30,10 @@ const checkCache = new Map();
 // only these folders are public; server.js, package.json etc. are never served
 const PUBLIC_DIRS = ["Public", "Assets"];
 
-// pages with clean URLs (no .html): /home, /my-list, /recent, /schedule, /tiktok, /filter, /all-anime-index, /watch, /status
-const PAGES = new Set(["home", "my-list", "recent", "schedule", "tiktok", "filter", "all-anime-index", "watch", "status"]);
+// pages with clean URLs (no .html): /home, /my-list, /recent, /schedule, /tiktok, /filter, /all-anime-index, /popular, /completed, /watch, /status, /updated
+const PAGES = new Set(["home", "my-list", "recent", "schedule", "tiktok", "filter", "all-anime-index", "popular", "completed", "watch", "status", "updated"]);
+// /updated, /popular, and /completed reuse the all-anime-index template with route-specific data in filter.js
+const PAGE_FILE = { updated: "all-anime-index", completed: "all-anime-index" };
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -243,7 +245,7 @@ const server = http.createServer(async (req, res) => {
     // clean addresses -> the page file:  /home -> Public/home.html,  /watch/the-anime-title/ep-1 -> Public/watch.html
     // (watch.js reads the title and episode from the address)
     const [, first, rest] = /^\/([\w-]+)(\/.*)?$/.exec(url.pathname) || [];
-    if (PAGES.has(first) && (first === "watch" || !rest)) return await serveFile(`/${first}.html`, req, res);
+    if (PAGES.has(first) && (first === "watch" || !rest)) return await serveFile(`/${PAGE_FILE[first] || first}.html`, req, res);
     await serveFile(url.pathname, req, res);
   } catch (error) {
     console.error(error);

@@ -12,13 +12,23 @@
   const input = $("#manga-search");
   const results = $("#search-results");
   const mobileToggle = $(".mobile-search-toggle");
-  const randomBtn = $(".random-manga");
   const clearBtn = $(".search-clear");
 
   const MOBILE_QUERY = window.matchMedia("(max-width: 450px)");
   const ANILIST = "https://graphql.anilist.co";
   const RANDOM_PAGES_KEY = "huganime-random-pages";
   const RANDOM_PER_PAGE = 50;
+
+  const scheduleDrawerLink = menu.querySelector('.nav-drawer-link--mobile[href="/schedule"]');
+  if (scheduleDrawerLink) {
+    const drawerRandomButton = document.createElement("button");
+    drawerRandomButton.className = "nav-drawer-link nav-drawer-link--mobile random-manga";
+    drawerRandomButton.type = "button";
+    drawerRandomButton.setAttribute("aria-label", "Watch a random anime");
+    drawerRandomButton.innerHTML = '<span class="nav-drawer-icon"><i class="fa-solid fa-shuffle" aria-hidden="true"></i></span><span>Random Anime</span>';
+    scheduleDrawerLink.parentNode.insertBefore(drawerRandomButton, scheduleDrawerLink.nextSibling);
+  }
+  const randomButtons = $$(".random-manga");
 
   let lastFocused = null;
   let closeTimer = null;
@@ -59,6 +69,8 @@
   menu.addEventListener("click", (e) => {
     if (e.target === menu) closeMenu();
   });
+
+  window.addEventListener("huganime:close-menu", () => closeMenu({ restoreFocus: false }));
 
   $$('.nav-drawer a[href^="#"]').forEach((a) =>
     a.addEventListener("click", () => closeMenu({ restoreFocus: false }))
@@ -212,26 +224,31 @@
     return list[randomInt(0, list.length - 1)].id;
   }
 
-  randomBtn.addEventListener("click", async () => {
-    if (randomBtn.disabled) return;
-    const icon = randomBtn.querySelector("i");
-    randomBtn.disabled = true;
-    icon?.classList.add("fa-beat-fade");
+  randomButtons.forEach((randomBtn) => randomBtn.addEventListener("click", async () => {
+    if (randomButtons.some((button) => button.disabled)) return;
+    randomButtons.forEach((button) => {
+      button.disabled = true;
+      button.querySelector("i")?.classList.add("fa-beat-fade");
+    });
     try {
       const id = await pickRandomAnimeId();
       window.location.href = "/watch?id=" + encodeURIComponent(id) + "&ep=1";
     } catch {
-      randomBtn.disabled = false;
-      icon?.classList.remove("fa-beat-fade");
+      randomButtons.forEach((button) => {
+        button.disabled = false;
+        button.querySelector("i")?.classList.remove("fa-beat-fade");
+      });
       if (MOBILE_QUERY.matches) openMobileSearch();
       showMessage("Couldn't pick a random anime. Please try again.");
       openPanel();
     }
-  });
+  }));
 
   // coming back with the browser's Back button: make the button usable again
   window.addEventListener("pageshow", () => {
-    randomBtn.disabled = false;
-    randomBtn.querySelector("i")?.classList.remove("fa-beat-fade");
+    randomButtons.forEach((button) => {
+      button.disabled = false;
+      button.querySelector("i")?.classList.remove("fa-beat-fade");
+    });
   });
 })();

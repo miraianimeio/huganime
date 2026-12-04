@@ -1,4 +1,4 @@
-// Fills every <section class="row" data-row="..."> with anime cards (data from the AniList GraphQL API).
+// Fills homepage anime rows and the custom Continue Watching section.
 (() => {
   "use strict";
 
@@ -6,8 +6,8 @@
   const PER_ROW = 15;                      // cards in a scrolling row
   const GRID_COUNT = 12;                   // cards in a grid section (2 rows of 6, nothing else)
   const CACHE_MS = 10 * 60 * 1000;          // keep results for 10 minutes
-  // Written by the watch page (Js/features/history.js) each time an episode is opened:
-  // { id, malId, title, poster, episode, totalEpisodes, updatedAt }
+  // Written by the watch page as playback progresses.
+  // { id, malId, title, poster, episodeImage, episode, currentTime, duration, totalEpisodes, updatedAt }
   const HISTORY_KEY = "watchHistory";
   const SMOOTH = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
@@ -189,21 +189,6 @@
     } catch { /* storage blocked */ }
   }
 
-  function timeAgo(timestamp) {
-    const seconds = Math.floor((Date.now() - Number(timestamp)) / 1000);
-    if (!Number.isFinite(seconds) || seconds < 0) return "";
-    if (seconds < 60) return "Just now";
-    const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return minutes + "m ago";
-    const hours = Math.floor(minutes / 60);
-    if (hours < 24) return hours + "h ago";
-    const days = Math.floor(hours / 24);
-    if (days < 7) return days + "d ago";
-    const weeks = Math.floor(days / 7);
-    if (weeks < 5) return weeks + "w ago";
-    return Math.floor(days / 30) + "mo ago";
-  }
-
   // ---------- rendering ----------
   const ICON_CC = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm3.027 4.002c-.83 0-1.319.642-1.319 1.753v.743c0 1.107.48 1.727 1.319 1.727.69 0 1.138-.435 1.186-1.05H7.36v.114c-.057 1.147-1.028 1.938-2.342 1.938-1.613 0-2.518-1.028-2.518-2.729v-.747C2.5 6.051 3.414 5 5.018 5c1.318 0 2.29.813 2.342 2.002H6.213c-.048-.615-.496-1.05-1.186-1.05Zm6.5 0c-.83 0-1.319.642-1.319 1.753v.743c0 1.107.48 1.727 1.319 1.727.69 0 1.138-.435 1.186-1.05H13.86v.114c-.057 1.147-1.028 1.938-2.342 1.938-1.613 0-2.518-1.028-2.518-2.729v-.747c0-1.7.914-2.751 2.518-2.751 1.318 0 2.29.813 2.342 2.002h-1.147c-.048-.615-.497-1.05-1.186-1.05Z"/></svg>';
 
@@ -269,48 +254,56 @@
     return item;
   }
 
-  // A History card is a plain link to the watch page at the episode you stopped on.
-  // It has no data-anime-id on purpose, so modal.js never opens the details modal for it.
+  function formatClock(seconds) {
+    const parsed = Number(seconds);
+    const value = Number.isFinite(parsed) ? Math.max(0, Math.floor(parsed)) : 0;
+    return Math.floor(value / 60) + ":" + String(value % 60).padStart(2, "0");
+  }
+
+  // Continue Watching cards link directly to the saved episode and timestamp.
   function makeHistoryCard(entry) {
-    const item = el("div", "anime-card anime-card--history");
+    const item = el("article", "continue-watching__card");
     item.setAttribute("role", "listitem");
     const title = (entry.titles && window.HugTitle.pick(entry.titles)) || entry.title || "Unknown anime";
     const episode = Math.floor(Number(entry.episode));
+    const parsedTime = Number(entry.currentTime);
+    const parsedDuration = Number(entry.duration);
+    const currentTime = Number.isFinite(parsedTime) ? Math.max(0, parsedTime) : 0;
+    const duration = Number.isFinite(parsedDuration) ? Math.max(0, parsedDuration) : 0;
+    const percent = duration ? Math.min(100, Math.round((currentTime / duration) * 100)) : 0;
+    const image = [entry.episodeImage, entry.poster].find((url) => /^https:\/\//i.test(url || "")) || "";
+    const resumeAt = currentTime > 0
+      ? "&t=" + encodeURIComponent(Math.floor(currentTime)) + (duration > 0 ? "&d=" + encodeURIComponent(Math.floor(duration)) : "")
+      : "";
 
-    const link = el("a", "anime-card_link");
-    link.href = "/watch?id=" + encodeURIComponent(entry.id) + "&ep=" + encodeURIComponent(episode);
+    const link = el("a", "continue-watching__link");
+    link.href = "/watch?id=" + encodeURIComponent(entry.id) + "&ep=" + encodeURIComponent(episode) + resumeAt;
     link.title = title + " - continue from episode " + episode;
 
-    const poster = el("div", "anime-card_poster");
+    const imageWrap = el("div", "continue-watching__image");
     const img = el("img");
     img.alt = title;
     img.loading = "lazy";
     img.decoding = "async";
-    if (/^https:\/\//i.test(entry.poster || "")) img.src = entry.poster;
-    poster.appendChild(img);
-    poster.appendChild(el("div", "badge-top", "EP " + episode));
-
-    const total = Number(entry.totalEpisodes);
-    const percent = total ? Math.max(4, Math.min(100, Math.round((episode / total) * 100))) : 6;
-    const bar = el("div", "history-progress");
+    if (image) img.src = image;
+    imageWrap.appendChild(img);
+    imageWrap.appendChild(el("span", "continue-watching__episode", "EP " + episode));
+    const play = el("span", "continue-watching__play");
+    play.setAttribute("aria-hidden", "true");
+    play.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></svg>';
+    imageWrap.appendChild(play);
+    if (duration > 0) imageWrap.appendChild(el("span", "continue-watching__time", `${formatClock(currentTime)} / ${formatClock(duration)}`));
+    const bar = el("div", "continue-watching__progress");
     const fill = el("span");
     fill.style.width = percent + "%";
     bar.appendChild(fill);
-    poster.appendChild(bar);
+    imageWrap.appendChild(bar);
+    link.appendChild(imageWrap);
 
-    const name = el("h3", "anime-card_title");
-    name.appendChild(el("span", "anime-card_name", title));
-    const when = timeAgo(entry.updatedAt);
-    if (when) link.title += " (" + when + ")";
-
-    const play = el("span", "history-play");
-    play.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></svg>';
-    poster.appendChild(play);
-
-    link.append(poster, name);
+    link.appendChild(el("h3", "continue-watching__name", title));
     item.appendChild(link);
 
-    const remove = el("button", "history-remove");
+    const remove = el("button", "continue-watching__remove");
     remove.type = "button";
     remove.title = "Remove from history";
     remove.setAttribute("aria-label", "Remove " + title + " from history");
@@ -338,7 +331,7 @@
   }
 
   function reloadHistoryRows() {
-    document.querySelectorAll('.row[data-row="history"]').forEach(loadRow);
+    document.querySelectorAll('.row[data-row="history"], .continue-watching[data-row="history"]').forEach(loadRow);
   }
 
   function showCards(container, cards, emptyText) {
@@ -373,7 +366,9 @@
 
   async function loadRow(section) {
     const name = section.dataset.row;
-    const container = section.querySelector(".row_items");
+    const container = section.dataset.row === "history"
+      ? section.querySelector(".continue-watching__track")
+      : section.querySelector(".row_items");
 
     if (name === "history") {
       showHistory(section, container);
@@ -399,9 +394,10 @@
 
   // ---------- left / right arrows ----------
   function setupArrows(section) {
-    const items = section.querySelector(".row_items");
-    const prev = section.querySelector(".row_btn--left, .row_nav-btn--left");
-    const next = section.querySelector(".row_btn--right, .row_nav-btn--right");
+    const isHistory = section.dataset.row === "history";
+    const items = section.querySelector(isHistory ? ".continue-watching__track" : ".row_items");
+    const prev = section.querySelector(isHistory ? ".continue-watching__arrow--left" : ".row_btn--left, .row_nav-btn--left");
+    const next = section.querySelector(isHistory ? ".continue-watching__arrow--right" : ".row_btn--right, .row_nav-btn--right");
     if (!items || !prev || !next) return;
 
     const update = () => {
@@ -417,7 +413,7 @@
   }
 
   // ---------- start ----------
-  const sections = Array.from(document.querySelectorAll(".row[data-row]"));
+  const sections = Array.from(document.querySelectorAll(".row[data-row], .continue-watching[data-row]"));
   sections.forEach(setupArrows);
 
   const isHistory = (section) => section.dataset.row === "history";

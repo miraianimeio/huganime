@@ -5,7 +5,7 @@
   if (!opener) return;
 
   const TITLE = "Our Story";
-  const TEXT = "This is your devs of Tsukuyomi-Anime! We're sorry for not being in touch and for being inactive. We made this new website to give users the newest, best experience and features that we, as anime fans ourselves, would have wanted. Now we're back giving you our best work—and of course, the world of Tsukuyomi Anime is back!";
+  const TEXT = "This is your devs of Mirai-Anime! We're sorry for not being in touch and for being inactive. We made this new website to give users the newest, best experience and features that we, as anime fans ourselves, would have wanted. Now we're back giving you our best work—and of course, the world of Tsukuyomi Anime is back!";
 
   let overlay = null;
 

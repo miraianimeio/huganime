@@ -115,7 +115,7 @@
 
   /* ---------------------------------------------------------------- avatars */
 
-  function paintAvatar(el) {
+  function paintAvatar(el, nav = false) {
     el.replaceChildren();
     if (profile?.avatar) {
       const img = document.createElement("img");
@@ -124,7 +124,7 @@
       img.decoding = "async";
       el.append(img);
     } else {
-      el.innerHTML = PERSON;
+      el.innerHTML = nav ? '<i class="fa-solid fa-circle-user" aria-hidden="true"></i>' : PERSON;
     }
   }
 
@@ -134,7 +134,14 @@
 
   function ensureNavButtons() {
     document.querySelectorAll(".sign-in-button").forEach((signIn) => {
-      if (signIn.nextElementSibling?.classList.contains("acct-nav")) return;
+      const existing = signIn.nextElementSibling;
+      if (existing?.classList.contains("acct-nav")) {   // the one that is already in the page's HTML
+        if (!existing.dataset.bound) {
+          existing.dataset.bound = "1";
+          existing.addEventListener("click", (event) => { event.stopPropagation(); toggle(existing); });
+        }
+        return;
+      }
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "acct-nav acct-avatar";
@@ -155,7 +162,7 @@
       btn.hidden = !user;
       btn.setAttribute("aria-label", user ? `Open profile for ${nameOf()}` : "Open profile");
       btn.title = user ? nameOf() : "";
-      paintAvatar(btn.querySelector(".acct-avatar-pic"));
+      paintAvatar(btn.querySelector(".acct-avatar-pic"), true);
       btn.querySelector(".acct-dot").dataset.state = statusOf().id;
     });
     // the drawer's "Sign In" entry becomes "Profile"

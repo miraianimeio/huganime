@@ -222,10 +222,6 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/skip-times") return await skipTimes(url, res);
     if (url.pathname === "/status-data") return sendJson(res, 200, statusSnapshot());
     if (url.pathname === "/dub-counts" && req.method === "POST") return await dubCountsRoute(req, res);
-    if (url.pathname === "/") {
-      res.writeHead(302, { Location: "/home" });
-      return res.end();
-    }
     if (req.method !== "GET" && req.method !== "HEAD") {
       res.writeHead(405);
       return res.end("Method not allowed");

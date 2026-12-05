@@ -50,7 +50,7 @@
   background-image:
     radial-gradient(60rem 40rem at 10% -5%, color-mix(in srgb, var(--ct-accent) 22%, transparent), transparent 62%),
     radial-gradient(50rem 36rem at 96% 38%, color-mix(in srgb, var(--ct-accent) 14%, transparent), transparent 62%);
-  background-attachment: fixed;
+  background-attachment: scroll;
 }
 
 /* font (only when the person picked one) */
@@ -341,18 +341,28 @@
 :root[data-theme="custom"] .ep--rich[aria-current="true"] { background: var(--ct-hover); }
 :root[data-theme="custom"] .btn-reset:hover { color: var(--ct-accent-hover); }
 
-/* ----- frosted glass blur: only the few big surfaces (a blur on every card is expensive) ----- */
+/* ----- frosted glass: keep blur confined to a few large surfaces ----- */
 :root[data-theme="custom"][data-ct-glass] .site-header,
 :root[data-theme="custom"][data-ct-glass] .nav-drawer,
 :root[data-theme="custom"][data-ct-glass] .search-panel-inner,
 :root[data-theme="custom"][data-ct-glass] .anime-modal-card {
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
 }
-:root[data-theme="custom"][data-ct-glass] .site-header { background: color-mix(in srgb, var(--ct-nav) 60%, transparent); }
-:root[data-theme="custom"][data-ct-glass] .nav-drawer { background: color-mix(in srgb, var(--ct-nav) 72%, transparent); }
-:root[data-theme="custom"][data-ct-glass] .search-panel-inner { background: color-mix(in srgb, var(--ct-nav) 78%, transparent); }
-:root[data-theme="custom"][data-ct-glass] .anime-modal-card { background: color-mix(in srgb, var(--ct-bg) 80%, transparent); }
+:root[data-theme="custom"][data-ct-glass] .site-header { background: color-mix(in srgb, var(--ct-nav) 76%, transparent); }
+:root[data-theme="custom"][data-ct-glass] .nav-drawer { background: color-mix(in srgb, var(--ct-nav) 84%, transparent); }
+:root[data-theme="custom"][data-ct-glass] .search-panel-inner { background: color-mix(in srgb, var(--ct-nav) 88%, transparent); }
+:root[data-theme="custom"][data-ct-glass] .anime-modal-card { background: color-mix(in srgb, var(--ct-bg) 88%, transparent); }
+
+@media (max-width: 900px), (pointer: coarse) {
+  :root[data-theme="custom"][data-ct-glass] .site-header,
+  :root[data-theme="custom"][data-ct-glass] .nav-drawer,
+  :root[data-theme="custom"][data-ct-glass] .search-panel-inner,
+  :root[data-theme="custom"][data-ct-glass] .anime-modal-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 
 
 /* ---------- 2. THE "CUSTOM THEME" PANEL ---------- */
@@ -375,6 +385,13 @@
 }
 .ctm[hidden] { display: none; }
 .ctm.is-open { opacity: 1; }
+
+@media (max-width: 900px), (pointer: coarse) {
+  .ctm {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 
 .ctm_card {
   position: relative;

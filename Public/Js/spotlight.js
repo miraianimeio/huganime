@@ -6,13 +6,12 @@
   const SLIDE_MS = 10000;             // every slide stays this long before sliding to the next (a trailer counts from when it starts playing)
   const SWIPE_PX = 50;
   const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Trailers start by themselves as soon as their slide is showing, on phones too (no hover needed). They are muted,
-  // which is what browsers require for autoplay. Not used with reduced motion, or when the visitor asked their
-  // browser to save data / is on a very slow connection.
+  // Keep the existing desktop trailer behavior while avoiding third-party players on mobile and touch devices.
   const connection = navigator.connection || {};
   const SAVE_DATA = Boolean(connection.saveData) || /(^|-)2g$/.test(connection.effectiveType || "");
-  const AUTOPLAY_TRAILERS = !REDUCED && !SAVE_DATA;
-  const TRAILER_DELAY_MS = 600;       // a short pause after a slide appears, so quick swiping doesn't start a video each time
+  const MOBILE_OR_TOUCH = window.matchMedia("(max-width: 900px), (pointer: coarse)").matches;
+  const AUTOPLAY_TRAILERS = !REDUCED && !SAVE_DATA && !MOBILE_OR_TOUCH;
+  const TRAILER_DELAY_MS = 600;
   const PLAYING_WAIT_MS = 2500;       // how long to wait for the player to report that it is playing
   const TRAILER_GIVE_UP_MS = 9000;    // a trailer that still isn't playing by then is dropped and the banner stays
 
@@ -240,7 +239,7 @@
       if (now - shownAt >= SLIDE_MS) show(current + 1);
     }, 400);
 
-    // ---- trailer: when a slide is showing, its trailer plays by itself (muted, looping), one at a time ----
+    // ---- trailer: autoplay remains enabled on supported desktop devices ----
     let trailerTimer = 0;
     let trailerGuard = 0;
     let trailerBox = null;
@@ -359,7 +358,7 @@
       else scheduleTrailer();
     });
     if (!pageLoaded) {
-      window.addEventListener("load", () => { pageLoaded = true; scheduleTrailer(); }, { once: true });   // never compete with the page's own loading
+      window.addEventListener("load", () => { pageLoaded = true; scheduleTrailer(); }, { once: true });
     }
     if ("IntersectionObserver" in window) {
       new IntersectionObserver((entries) => {

@@ -10,6 +10,17 @@
   const THEME_KEY = "huganime-theme";
   const DEFAULT_ACCENT = "#4ed9ff";
   const root = document.documentElement;
+  let themeUpdateFrame = 0;
+
+  function scheduleThemeTransitionRestore() {
+    if (themeUpdateFrame) cancelAnimationFrame(themeUpdateFrame);
+    themeUpdateFrame = requestAnimationFrame(() => {
+      themeUpdateFrame = requestAnimationFrame(() => {
+        root.classList.remove("theme-switching");
+        themeUpdateFrame = 0;
+      });
+    });
+  }
 
   const VAR_KEYS = [
     "--ct-bg", "--ct-bg-rgb", "--ct-card", "--ct-accent", "--ct-text", "--ct-hover", "--ct-border",
@@ -146,6 +157,7 @@
   }
 
   function applyDraft() {
+    root.classList.add("theme-switching");
     const out = build(draft);
     clearInline();
     Object.entries(out.vars).forEach(([k, v]) => root.style.setProperty(k, v));
@@ -153,15 +165,18 @@
     try { localStorage.setItem(STORE, JSON.stringify({ draft, ...out })); } catch { /* storage blocked */ }
     if (root.dataset.theme !== "custom") setSiteTheme("custom");
     active = true;
+    scheduleThemeTransitionRestore();
   }
 
   function resetAll() {
+    root.classList.add("theme-switching");
     draft = fresh();
     active = false;
     try { localStorage.removeItem(STORE); } catch { /* storage blocked */ }
     clearInline();
     setSiteTheme("multi");
     draft.accent = currentAccent();
+    scheduleThemeTransitionRestore();
   }
 
   function ensureCss() {

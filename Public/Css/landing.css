@@ -1,0 +1,195 @@
+/* Landing page (index.html): picture on top, one card with search + popular searches on the left, text on the right.
+   Flat colours only; the accent follows the theme chosen in the menu. */
+
+:root {
+  color-scheme: dark;
+  --accent: #4ed9ff;
+  --accent-rgb: 78 217 255;
+  --lp-bg: #0b0d12;
+  --lp-card: #14161c;
+  --lp-field: #0c0e13;
+  --lp-line: rgb(255 255 255 / 8%);
+  --lp-muted: #a1a1aa;
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  color: #f4f4f5;
+  background: var(--lp-bg);
+}
+:root[data-theme="orange"] { --accent: #f59e0b; --accent-rgb: 245 158 11; }
+:root[data-theme="blue"] { --accent: #3b82f6; --accent-rgb: 59 130 246; }
+:root[data-theme="pink"] { --accent: #ec4899; --accent-rgb: 236 72 153; }
+:root[data-theme="red"] { --accent: #ef4444; --accent-rgb: 239 68 68; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------- picture ---------- */
+
+/* the picture fills the whole window and stays put while the page scrolls over it */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background-color: #2a2438;
+  background-image: url("/Assets/frierenfooter.jpg");
+  background-position: center 25%;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.lp-hero {
+  height: clamp(200px, 36vh, 400px);   /* just empty room so the card starts lower down and the picture shows above it */
+}
+
+/* ---------- card ---------- */
+
+.lp-card {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
+  width: min(1360px, 100% - 48px);
+  margin: 0 auto 48px;
+  border-radius: 14px;
+  background: var(--lp-card);
+  box-shadow: 0 18px 60px rgb(0 0 0 / 35%);
+}
+
+.lp-side {
+  padding: 40px 40px 44px;
+  border-right: 1px solid var(--lp-line);
+}
+
+.lp-text { padding: 36px 40px 44px; }
+
+/* ---------- logo (same as the navbar) ---------- */
+
+.brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.brand:hover { text-decoration: none; }
+
+.logo-hug {
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.1rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+}
+
+.logo-anime {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 14px;
+  border-radius: 10px;
+  background: var(--logo-bg, #c8c7e6);
+  color: #1f1f36;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.brand::before {
+  content: "";
+  flex: none;
+  width: 56px;
+  height: 56px;
+  margin-right: -2px;
+  background: url("/Assets/logo-frieren.png") center / contain no-repeat;
+}
+
+.logo-anime::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 10%;
+  top: -10px;
+  width: 34px;
+  height: 56px;
+  background: url("/Assets/logo-staff.png") center / contain no-repeat;
+  transform: translate(-50%, -50%) rotate(42deg);
+  pointer-events: none;
+}
+
+/* ---------- search ---------- */
+
+.lp-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 28px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--lp-field);
+}
+.lp-search:focus-within { border-color: var(--accent); }
+.lp-search i { position: absolute; left: 22px; color: var(--lp-muted); font-size: 1.15rem; pointer-events: none; }
+.lp-search input {
+  width: 100%;
+  height: 66px;
+  padding: 0 20px 0 62px;
+  border: 0;
+  border-radius: 10px;
+  outline: none;
+  color: #f4f4f5;
+  background: transparent;
+  font: inherit;
+  font-size: 1rem;
+}
+.lp-search input::placeholder { color: #71717a; }
+
+.lp-popular { margin: 28px 0 26px; color: var(--lp-muted); font-size: 1rem; line-height: 1.7; }
+.lp-popular strong { color: #f4f4f5; }
+.lp-popular a { color: var(--lp-muted); }
+.lp-popular a:hover { color: var(--accent); text-decoration: none; }
+
+.lp-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border-radius: 6px;
+  color: #0a0b0c;
+  background: var(--accent);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.lp-visit:hover { text-decoration: none; filter: brightness(1.08); }
+
+/* ---------- text ---------- */
+
+.lp-text h1 { margin: 0 0 8px; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.lp-text h2 { margin: 26px 0 6px; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.lp-text p { margin: 0 0 8px; color: #d4d4d8; }
+.lp-text ul { margin: 6px 0 14px; padding: 0; list-style: none; }
+.lp-text li { margin: 0 0 12px; color: #d4d4d8; }
+.lp-text li::before { content: "\2013\00a0"; color: var(--lp-muted); }
+.lp-text strong { color: #fff; }
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 900px) {
+  .lp-card { grid-template-columns: 1fr; width: min(100% - 24px, 720px); }
+  .lp-side { padding: 28px 22px; border-right: 0; border-bottom: 1px solid var(--lp-line); }
+  .lp-text { padding: 26px 22px 34px; }
+  .lp-search input { height: 56px; }
+}
+
+@media (max-width: 480px) {
+  .lp-hero { height: 150px; }
+  .logo-hug { font-size: 1.7rem; }
+  .brand::before { display: none; }   /* tight on phones, same as the navbar */
+  .lp-text h1 { font-size: 1.4rem; }
+  .lp-text h2 { font-size: 1.2rem; }
+}

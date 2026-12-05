@@ -16,6 +16,17 @@
   const DEFAULT_LANG = "dub";
 
   const root = document.documentElement;
+  let themeUpdateFrame = 0;
+
+  function scheduleThemeTransitionRestore() {
+    if (themeUpdateFrame) cancelAnimationFrame(themeUpdateFrame);
+    themeUpdateFrame = requestAnimationFrame(() => {
+      themeUpdateFrame = requestAnimationFrame(() => {
+        root.classList.remove("theme-switching");
+        themeUpdateFrame = 0;
+      });
+    });
+  }
 
   function load(key, allowed, fallback) {
     try {
@@ -64,11 +75,13 @@
   }
 
   function apply() {
+    root.classList.add("theme-switching");
     if (state.theme !== "custom") clearCustom();
     root.dataset.theme = state.theme;
     root.dataset.lang = state.language;
     paint(themeButtons, "themeChoice", state.theme);
     paint(langButtons, "langChoice", state.language);
+    scheduleThemeTransitionRestore();
   }
 
   function changed() {

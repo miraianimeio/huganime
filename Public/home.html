@@ -55,6 +55,7 @@
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     </noscript>
 <script>try{var d=document.documentElement;if(d.dataset.theme==="custom"){var o=JSON.parse(localStorage.getItem("huganime-custom-theme")||"null");if(o){var k,n,s=d.style,l=document.querySelector('link[href$="nav-links.css"]');for(k in o.vars)s.setProperty(k,o.vars[k]);for(k in o.attrs)d.setAttribute(k,o.attrs[k]);if(l){n=document.createElement("link");n.rel="stylesheet";n.setAttribute("blocking","render");n.href=l.href.replace("nav-links.css","custom-theme.css");document.head.appendChild(n)}}}}catch(e){}</script>
+  <script>try{if(localStorage.getItem("huganime-local-login-v1")||sessionStorage.getItem("huganime-local-login-v1"))document.documentElement.classList.add("acct-signed-in")}catch(e){}</script>
 </head>
 <body>
     <header class="site-header" id="page-top">
@@ -75,7 +76,7 @@
             <div class="search-panel-inner" tabindex="-1">
               <div class="search-tabs" role="tablist" aria-label="Search in">
                 <button class="search-tab is-active" type="button" role="tab" aria-selected="true" data-type="anime">Anime</button>
-                <button class="search-tab" type="button" role="tab" aria-selected="false" data-type="users">User</button>
+                <button class="search-tab" type="button" role="tab" aria-selected="false" data-type="characters">Characters</button>
                 <button class="search-adult" id="search-adult" type="button" role="switch" aria-checked="false" title="Include adult (18+) results from AniList"><span class="search-adult-label">18+</span><span class="search-adult-track" aria-hidden="true"><span class="search-adult-thumb"></span></span></button>
               </div>
               <div id="search-results" class="search-results" role="listbox" aria-label="Search results"></div>
@@ -104,6 +105,7 @@
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
           </button>
           <a class="sign-in-button" href="#sign-in" data-auth-open>Sign In</a>
+          <button class="acct-nav acct-avatar" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Open profile" hidden><span class="acct-avatar-pic"><i class="fa-solid fa-circle-user" aria-hidden="true"></i></span><span class="acct-dot acct-nav-dot"></span></button>
         </div>
       </nav>
     </header>

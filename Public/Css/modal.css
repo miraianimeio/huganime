@@ -288,12 +288,21 @@
     z-index: 11;
     top: 8px;
     left: 50%;
-    width: 42px;
+    width: 64px;
+    height: 20px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 62%);
+    transform: translateX(-50%);
+  }
+  .anime-modal-swipe-handle::after {
+    content: "";
+    position: absolute;
+    top: 7.5px;
+    left: 11px;
+    right: 11px;
     height: 5px;
     border-radius: 999px;
-    background: rgb(255 255 255 / 70%);
-    transform: translateX(-50%);
-    box-shadow: 0 1px 5px rgb(0 0 0 / 45%);
+    background: rgb(255 255 255 / 85%);
   }
   .anime-modal-body { flex-direction: column; align-items: center; text-align: center; margin-top: -40px; }
   .anime-modal-details { margin-top: 8px; align-items: center; }

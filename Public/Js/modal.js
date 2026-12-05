@@ -486,25 +486,34 @@
     });
 
     closeBtn.addEventListener("click", close);
-    cardEl.addEventListener("pointerdown", (event) => {
-      if (event.pointerType !== "touch" || !window.matchMedia("(max-width: 600px)").matches) return;
-      if (!event.target.closest(".anime-modal-swipe-handle, .anime-modal-banner")) return;
-      swipeStart = {
-        pointerId: event.pointerId,
-        x: event.clientX,
-        y: event.clientY,
-        scrollTop: cardEl.scrollTop,
-      };
-    });
-    cardEl.addEventListener("pointerup", (event) => {
-      if (!swipeStart || event.pointerId !== swipeStart.pointerId) return;
-      const start = swipeStart;
+    // swipe down on the handle or the banner to close (phones). Touch events, not pointer events: when the browser
+    // starts a scroll it cancels the pointer, so "pointerup" never came on a real phone and the swipe did nothing.
+    cardEl.addEventListener("touchstart", (event) => {
       swipeStart = null;
-      const deltaX = event.clientX - start.x;
-      const deltaY = event.clientY - start.y;
-      if (start.scrollTop === 0 && cardEl.scrollTop === 0 && deltaY >= 80 && deltaY > Math.abs(deltaX) * 1.25) close();
-    });
-    cardEl.addEventListener("pointercancel", () => { swipeStart = null; });
+      if (event.touches.length !== 1 || !window.matchMedia("(max-width: 600px)").matches) return;
+      if (!event.target.closest(".anime-modal-swipe-handle, .anime-modal-banner") || cardEl.scrollTop > 0) return;
+      swipeStart = { x: event.touches[0].clientX, y: event.touches[0].clientY, dy: 0 };
+    }, { passive: true });
+    cardEl.addEventListener("touchmove", (event) => {
+      if (!swipeStart) return;
+      const dx = event.touches[0].clientX - swipeStart.x;
+      const dy = event.touches[0].clientY - swipeStart.y;
+      if (dy <= 0 || Math.abs(dx) > dy) return;
+      if (event.cancelable) event.preventDefault();      // the card follows the finger instead of the page scrolling
+      swipeStart.dy = dy;
+      cardEl.style.transition = "none";
+      cardEl.style.transform = "translateY(" + dy + "px)";
+    }, { passive: false });
+    const endSwipe = () => {
+      if (!swipeStart) return;
+      const far = swipeStart.dy >= 90;
+      swipeStart = null;
+      cardEl.style.transition = "";
+      cardEl.style.transform = "";
+      if (far) close();
+    };
+    cardEl.addEventListener("touchend", endSwipe);
+    cardEl.addEventListener("touchcancel", endSwipe);
     overlay.addEventListener("click", (event) => {
       if (event.target === overlay) close();
     });

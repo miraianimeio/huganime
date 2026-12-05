@@ -69,7 +69,7 @@
   zoom: 0.72;
 }
 
-.hug-footer a.hug-footer_pill {
+.hug-footer .hug-footer_pill {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -81,22 +81,30 @@
   font-size: 0.85rem;
   font-weight: 500;
   text-decoration: none;
-  transition: background 0.15s ease, transform 0.15s ease;
 }
 
-.hug-footer a.hug-footer_pill:hover,
-.hug-footer a.hug-footer_pill:focus-visible {
+/* the pill itself no longer reacts to hover: only the Reddit / Discord icon under the mouse does */
+.hug-footer a.hug-footer_social {
+  display: inline-flex;
+  border-radius: 50%;
   color: var(--hf-pill-text);
-  background: var(--hf-pill-hover);
-  transform: translateY(-1px);
+  transition: color 0.15s ease, transform 0.15s ease;
 }
+
+.hug-footer a.hug-footer_social--reddit:hover,
+.hug-footer a.hug-footer_social--reddit:focus-visible { color: #ff4500; transform: translateY(-1px); }
+
+.hug-footer a.hug-footer_social--discord:hover,
+.hug-footer a.hug-footer_social--discord:focus-visible { color: #5865f2; transform: translateY(-1px); }
+
+.hug-footer a.hug-footer_social:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 .hug-footer_icon {
   display: block;
   width: 20px;
   height: 20px;
   flex: none;
-  color: var(--hf-pill-text);
+  color: currentColor;
 }
 
 .hug-footer_icon--discord { width: 23px; }
@@ -209,7 +217,7 @@
   .hug-footer_join { gap: 14px 16px; }
   .hug-footer_join .brand { zoom: 0.6; }
 
-  .hug-footer a.hug-footer_pill {
+  .hug-footer .hug-footer_pill {
     gap: 8px;
     min-height: 30px;
     padding: 0 12px 0 16px;
@@ -223,4 +231,135 @@
   .hug-footer_help-label { margin-right: -8px; }
   .hug-footer_copy { margin-top: 14px; font-size: 0.84rem; }
   .hug-footer_note { margin-top: 4px; font-size: 0.7rem; }
+}
+
+/* ---------- "Our Story" pop-up: same bottom sheet as the anime card modal (modal.css) ---------- */
+.story-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0);
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 0.4s, background-color 0.4s ease;
+  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+}
+
+.story-overlay.is-open {
+  pointer-events: auto;
+  visibility: visible;
+  background: rgba(0, 0, 0, 0.7);
+  transition-delay: 0s;
+}
+
+.story-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 860px;
+  max-height: 88vh;
+  overflow-y: auto;
+  border: 1px solid #000;
+  border-radius: 16px 16px 0 0;
+  color: #fff;
+  background: #000;
+  box-shadow: 0 -10px 50px rgba(0, 0, 0, 0.85);
+  transform: translateY(100%);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--accent-rgb, 78 217 255) / 60%) #0d151c;
+  overscroll-behavior: contain;
+}
+
+.story-overlay.is-open .story-card { transform: translateY(0); }
+.story-card:focus { outline: 0; }
+.story-card::-webkit-scrollbar { width: 6px; }
+.story-card::-webkit-scrollbar-track { background: #0d151c; }
+.story-card::-webkit-scrollbar-thumb { background: rgb(var(--accent-rgb, 78 217 255) / 55%); border-radius: 4px; }
+
+.story-handle { display: none; }
+
+.story-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  color: #a0aec0;
+  background: rgba(0, 0, 0, 0.6);
+  font: 400 18px/1 "Poppins", system-ui, sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.story-close:hover { background: #e74c3c; color: #fff; transform: scale(1.05); }
+.story-close:focus-visible { outline: 2px solid var(--accent, #4ed9ff); outline-offset: 2px; }
+
+/* the picture is shown whole and clear (no fade, nothing on top of it); the text sits underneath */
+.story-banner {
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-size: cover;
+  background-position: center;
+}
+
+.story-body {
+  padding: 24px 28px 32px;
+  text-align: center;
+}
+
+.story-title { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.25; color: #fff; }
+
+.story-text {
+  max-width: 60ch;
+  margin: 14px auto 0;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+  /* white grip on a dark pill, so it can be seen on top of bright parts of the picture */
+  .story-handle {
+    display: block;
+    position: absolute;
+    z-index: 11;
+    top: 8px;
+    left: 50%;
+    width: 64px;
+    height: 20px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 62%);
+    transform: translateX(-50%);
+  }
+  .story-handle::after {
+    content: "";
+    position: absolute;
+    top: 7.5px;
+    left: 11px;
+    right: 11px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 85%);
+  }
+  .story-body { padding: 20px 18px 26px; }
+  .story-title { font-size: 22px; }
+  .story-text { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-card { transition: none; }
+  .story-overlay { transition: visibility 0s; }
 }

@@ -31,32 +31,40 @@
     document.body.appendChild(overlay);
   }
 
-  // phones: pull the sheet down to close it (works from anywhere on the sheet while it is scrolled to the top)
+  // phones: pull the sheet down by its handle or the picture to close it. The touch listeners sit only on those two
+  // parts (not on the scrolling sheet), so scrolling the text never waits on the main thread.
   function enableSwipe(card) {
     let start = null;
-    card.addEventListener("touchstart", (e) => {
-      start = e.touches.length === 1 && card.scrollTop <= 0 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0 } : null;
-    }, { passive: true });
-    card.addEventListener("touchmove", (e) => {
-      if (!start) return;
-      const dx = e.touches[0].clientX - start.x;
-      const dy = e.touches[0].clientY - start.y;
-      if (dy <= 0 || Math.abs(dx) > dy || card.scrollTop > 0) return;
-      if (e.cancelable) e.preventDefault();
-      start.dy = dy;
-      card.style.transition = "none";
-      card.style.transform = "translateY(" + dy + "px)";
-    }, { passive: false });
+    let frame = 0;
+    const paint = () => { frame = 0; if (start) card.style.transform = "translateY(" + start.dy + "px)"; };
     const end = () => {
       if (!start) return;
       const far = start.dy >= 90;
       start = null;
+      if (frame) { cancelAnimationFrame(frame); frame = 0; }
       card.style.transition = "";
       card.style.transform = "";
+      card.style.willChange = "";
       if (far) close();
     };
-    card.addEventListener("touchend", end);
-    card.addEventListener("touchcancel", end);
+    card.querySelectorAll(".story-handle, .story-banner").forEach((region) => {
+      region.addEventListener("touchstart", (e) => {
+        start = e.touches.length === 1 && card.scrollTop <= 0 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0 } : null;
+      }, { passive: true });
+      region.addEventListener("touchmove", (e) => {
+        if (!start) return;
+        const dx = e.touches[0].clientX - start.x;
+        const dy = e.touches[0].clientY - start.y;
+        if (dy <= 0 || Math.abs(dx) > dy) return;
+        if (e.cancelable) e.preventDefault();
+        start.dy = dy;
+        card.style.willChange = "transform";
+        card.style.transition = "none";
+        if (!frame) frame = requestAnimationFrame(paint);
+      }, { passive: false });
+      region.addEventListener("touchend", end);
+      region.addEventListener("touchcancel", end);
+    });
   }
 
   function open() {

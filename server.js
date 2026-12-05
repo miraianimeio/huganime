@@ -30,8 +30,8 @@ const checkCache = new Map();
 // only these folders are public; server.js, package.json etc. are never served
 const PUBLIC_DIRS = ["Public", "Assets"];
 
-// pages with clean URLs (no .html): /home, /my-list, /recent, /schedule, /tiktok, /filter, /all-anime-index, /popular, /completed, /watch, /status, /contact, /updated
-const PAGES = new Set(["home", "my-list", "recent", "schedule", "tiktok", "filter", "all-anime-index", "popular", "completed", "watch", "status", "contact", "updated"]);
+// pages with clean URLs (no .html): /home, /my-list, /recent, /schedule, /tiktok, /filter, /all-anime-index, /popular, /completed, /watch, /status, /contact, /guides, /updated
+const PAGES = new Set(["home", "my-list", "recent", "schedule", "tiktok", "filter", "all-anime-index", "popular", "completed", "watch", "status", "contact", "guides", "updated"]);
 // /updated, /popular, and /completed reuse the all-anime-index template with route-specific data in filter.js
 const PAGE_FILE = { updated: "all-anime-index", completed: "all-anime-index" };
 

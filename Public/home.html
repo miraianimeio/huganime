@@ -191,6 +191,32 @@
 
     <div class="page-grid">
     <div class="container">
+      <!-- ===== Announcements (above Continue Watching). Edit the text / links here; the notice and pinned bars remember when they are closed. ===== -->
+      <section class="home-notices" aria-label="Announcements">
+        <div class="home-notice" data-dismiss-key="notice-bookmark">
+          <i class="fa-solid fa-bookmark home-notice__icon" aria-hidden="true"></i>
+          <p class="home-notice__text">Please bookmark HugAnime to stay updated. Thank you!</p>
+          <button class="home-notice__close" type="button" aria-label="Dismiss"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+
+        <div class="home-pinned" data-dismiss-key="notice-pinned">
+          <span class="home-pinned__label"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i><span class="home-pinned__label-text">PINNED</span></span>
+          <div class="home-pinned__items" id="home-pinned-items">
+            <a class="home-pinned__chip" href="/guides"><span class="home-pinned__kicker"><span class="home-pinned__pin">PINNED</span><span class="home-pinned__tag">#Guides</span></span><span class="home-pinned__title">New: HugAnime Guides</span></a>
+            <a class="home-pinned__chip" href="/status"><span class="home-pinned__kicker"><span class="home-pinned__pin">PINNED</span><span class="home-pinned__tag home-pinned__tag--alt">#Status</span></span><span class="home-pinned__title">Check the server status</span></a>
+            <a class="home-pinned__chip" href="/contact"><span class="home-pinned__kicker"><span class="home-pinned__pin">PINNED</span><span class="home-pinned__tag">#Support</span></span><span class="home-pinned__title">Need help? Contact us</span></a>
+          </div>
+          <span class="home-pinned__dots" id="home-pinned-dots" aria-hidden="true"></span>
+          <button class="home-notice__close" type="button" aria-label="Dismiss"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+
+        <div class="home-share">
+          <p class="home-share__text"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>If you enjoy the website, please consider sharing it with your friends. Thank you!</p>
+          <button class="home-share__button" id="home-share" type="button" aria-label="Share HugAnime"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i></button>
+          <span class="home-share__done" id="home-share-done" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+
       <section class="continue-watching" data-row="history" aria-labelledby="continue-watching-title" hidden>
         <div class="continue-watching__header">
           <h2 class="continue-watching__title" id="continue-watching-title"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Continue Watching</h2>
@@ -305,7 +331,7 @@
 
     <ul class="hug-footer_help" aria-label="Help">
       <li class="hug-footer_help-label">Help</li>
-      <li><a href="#">Guides</a></li>
+      <li><a href="/guides">Guides</a></li>
       <li><a href="/status">Status</a></li>
       <li><a href="#">Watch2Gether</a></li>
       <li><a href="#">Request Anime</a></li>
@@ -329,6 +355,7 @@
 <script src="./Js/dub-badges.js"></script>
 <script src="./Js/home-schedule.js"></script>
 <script src="./Js/slidebar.js"></script>
+<script src="./Js/home-notices.js"></script>
 <script>
 /* Parts that nobody needs in the first second (details popup, search, AI assistant) load
    once the page is drawn, one after the other, so they never compete with the first view. */

@@ -29,10 +29,11 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 58%;
+  left: 42%;
   right: 0;
   z-index: -2;
-  background: url("/Assets/frierenfooter.jpg") 50% 46% / cover no-repeat;
+  opacity: 0.55;
+  background: url("/Assets/footer-art.jpg") 50% 30% / cover no-repeat;
   /* fades out on the left AND at the top, so the picture melts into the page instead of ending in a hard edge */
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 34%), linear-gradient(to bottom, transparent 0, #000 38%);
   -webkit-mask-composite: source-in;

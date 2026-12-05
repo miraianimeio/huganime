@@ -218,11 +218,11 @@
   height: 28px;
   margin: 10px;
   border-radius: 999px;
-  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--hs-ink) 7%, transparent) 50%, transparent 70%) 0 0 / 200% 100%;
-  animation: hs-shimmer 1.4s linear infinite;
+  background: color-mix(in srgb, var(--hs-ink) 7%, transparent);
+  animation: hs-pulse 1.6s ease-in-out infinite;   /* opacity only: runs on the GPU instead of repainting every frame */
 }
 
-@keyframes hs-shimmer { to { background-position: -200% 0; } }
+@keyframes hs-pulse { 50% { opacity: 0.45; } }
 
 .hs_message {
   display: grid;

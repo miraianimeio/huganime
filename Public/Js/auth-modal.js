@@ -11,6 +11,19 @@
   stylesheet.href = "/Css/auth-modal.css";
   document.head.appendChild(stylesheet);
 
+  // Warm up the Frieren picture as soon as the page is ready (not when the modal opens), so it is already downloaded and
+  // decoded by the time someone clicks Sign In. Kept in a variable so the browser does not throw it away.
+  const AUTH_ART = "/Assets/auth-character.webp";
+  let artWarm = null;
+  try {
+    if (!(localStorage.getItem("huganime-local-login-v1") || sessionStorage.getItem("huganime-local-login-v1"))) {
+      artWarm = new Image();
+      artWarm.decoding = "async";
+      artWarm.src = AUTH_ART;
+      if (artWarm.decode) artWarm.decode().catch(() => {});
+    }
+  } catch (error) { /* storage blocked: the picture just loads when the modal opens */ }
+
   // the profile button + dropdown that take over from "Sign In" once someone is signed in
   const accountScript = document.createElement("script");
   accountScript.src = "/Js/account-menu.js";
@@ -36,8 +49,8 @@
       <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title" aria-describedby="auth-description">
         <button class="auth-close" type="button" aria-label="Close sign in dialog"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         <div class="auth-art" aria-hidden="true">
-          <img class="auth-character" src="/Assets/auth-character.webp" width="1371" height="977" alt="" decoding="async">
-          <img class="auth-character-mobile" src="/Assets/auth-character.webp" width="1371" height="977" alt="" decoding="async">
+          <img class="auth-character" src="/Assets/auth-character.webp" width="1371" height="977" alt="" loading="eager" decoding="sync" fetchpriority="high">
+          <img class="auth-character-mobile" src="/Assets/auth-character.webp" width="1371" height="977" alt="" loading="eager" decoding="sync">
         </div>
         <div class="auth-content">
           <div class="auth-form-view">

@@ -254,3 +254,9 @@ a[role="button"] {
     font-size: 0.9rem;
   }
 }
+
+/* phones: skip the blurred glow behind the badge icons (hundreds of filtered layers on a long page) */
+@media (max-width: 900px), (pointer: coarse) {
+  .pill--sub svg,
+  .pill--dub svg { filter: none; }
+}

@@ -92,8 +92,42 @@
     return b;
   }
 
-  var ICON_EXPAND = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
-  var ICON_CLOSE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  var ICON_OPEN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  var ICON_CLOSE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  var ICON_MORE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+
+  function detailsUrl(s) { return "/details?id=" + encodeURIComponent(s.id); }
+
+  function buildFoot(s, onOpen, onClose) {
+    var foot = document.createElement("div");
+    foot.className = "mini_foot";
+    var info = document.createElement("div");
+    info.className = "mini_info";
+    var name = document.createElement("strong");
+    name.textContent = s.title || "Now playing";
+    var sub = document.createElement("span");
+    sub.textContent = "Episode " + s.ep + (s.lang ? " \u00b7 " + (s.lang === "dub" ? "Dub" : "Sub") : "");
+    info.appendChild(name);
+    info.appendChild(sub);
+    foot.appendChild(info);
+
+    var menu = document.createElement("div");
+    menu.className = "mini_menu";
+    var more = button("mini_btn--more", "More", ICON_MORE, function () { menu.classList.toggle("is-open"); });
+    var list = document.createElement("div");
+    list.className = "mini_menu_list";
+    var link = document.createElement("a");
+    link.href = detailsUrl(s);
+    link.textContent = "Anime details";
+    list.appendChild(link);
+    menu.appendChild(more);
+    menu.appendChild(list);
+    document.addEventListener("click", function (e) { if (!menu.contains(e.target)) menu.classList.remove("is-open"); });
+    foot.appendChild(menu);
+    foot.appendChild(button("mini_btn--expand", "Back to watch page", ICON_OPEN, onOpen));
+    foot.appendChild(button("mini_btn--close", "Close", ICON_CLOSE, onClose));
+    return foot;
+  }
 
   function applyPos() {
     var pos = null;
@@ -148,20 +182,6 @@
     root.className = "mini";
     root.setAttribute("aria-label", "Mini player");
 
-    var bar = document.createElement("div");
-    bar.className = "mini_bar";
-    var info = document.createElement("div");
-    info.className = "mini_info";
-    var name = document.createElement("strong");
-    name.textContent = s.title || "Now playing";
-    var sub = document.createElement("span");
-    sub.textContent = "Episode " + s.ep;
-    info.appendChild(name);
-    info.appendChild(sub);
-    bar.appendChild(info);
-    bar.appendChild(button("mini_btn--expand", "Back to watch page", ICON_EXPAND, function () { location.href = watchUrl(read() || s); }));
-    bar.appendChild(button("mini_btn--close", "Close mini player", ICON_CLOSE, clear));
-
     var stage = document.createElement("div");
     stage.className = "mini_stage";
     if (s.poster) stage.style.backgroundImage = "url(" + JSON.stringify(s.poster) + ")";
@@ -175,11 +195,12 @@
     frame.allowFullscreen = true;
     stage.appendChild(frame);
 
-    root.appendChild(bar);
+    var foot = buildFoot(s, function () { location.href = watchUrl(read() || s); }, clear);
     root.appendChild(stage);
+    root.appendChild(foot);
     document.body.appendChild(root);
     applyPos();
-    drag(bar);
+    drag(foot);
     resumeAt = s.time || 0;
 
     window.addEventListener("message", function (event) {
@@ -202,16 +223,21 @@
     var stage = document.getElementById("player-stage");
     if (!player || !stage || !("IntersectionObserver" in window)) return;
 
-    var bar = document.createElement("div");
-    bar.className = "dock_bar";
-    bar.appendChild(button("mini_btn--expand", "Back to player", ICON_EXPAND, function () {
-      player.scrollIntoView({ behavior: "smooth", block: "center" });
-    }));
-    bar.appendChild(button("mini_btn--close", "Stop and close", ICON_CLOSE, function () {
-      setDocked(false);
-      window.dispatchEvent(new CustomEvent("hugmini:close"));
-    }));
-    stage.appendChild(bar);
+    var bar = null;
+
+    function mountBar() {
+      var s = read();
+      if (!s) return;
+      if (bar) bar.remove();
+      bar = buildFoot(s, function () {
+        player.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, function () {
+        setDocked(false);
+        window.dispatchEvent(new CustomEvent("hugmini:close"));
+      });
+      bar.classList.add("dock_bar");
+      stage.appendChild(bar);
+    }
 
     function hasVideo() { return !!stage.querySelector("iframe"); }
 
@@ -220,6 +246,7 @@
       if (on === player.classList.contains("is-docked")) return;
       if (on) player.style.height = player.offsetHeight + "px";
       else player.style.height = "";
+      if (on) mountBar();
       player.classList.toggle("is-docked", on);
     }
 

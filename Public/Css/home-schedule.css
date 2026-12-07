@@ -1,8 +1,4 @@
-/* ---------- Estimated Schedule (home page) ---------- */
-/* Colours follow the rest of the site: dark neutral panels, white text, grey secondary text, theme accent. */
 .hs {
-  /* every grey is a tint of the page's own text colour over the page background, so the block blends with
-     whatever background the visitor has (black, a custom colour, light...) */
   --hs-ink: var(--ct-text, #ffffff);
   margin-top: 32px;
   overflow: hidden;
@@ -117,7 +113,6 @@
 
 .hs_day-name {
   font-family: "Bebas Neue", Oswald, Impact, "Arial Narrow", sans-serif;
-  /* scales with the strip, so even the fallback font can never run into the next day */
   font-size: clamp(1.4rem, 4.6cqw, 2.3rem);
   font-weight: 400;
   line-height: 1;
@@ -219,7 +214,7 @@
   margin: 10px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--hs-ink) 7%, transparent);
-  animation: hs-pulse 1.6s ease-in-out infinite;   /* opacity only: runs on the GPU instead of repainting every frame */
+  animation: hs-pulse 1.6s ease-in-out infinite;
 }
 
 @keyframes hs-pulse { 50% { opacity: 0.45; } }

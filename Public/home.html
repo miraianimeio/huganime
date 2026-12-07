@@ -4,18 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HugAnime</title>
-    <link rel="icon" type="image/png" href="../Assets/favicon-frieren.png?v=2">
+    <link rel="icon" type="image/png" href="/assets/favicon-frieren.png?v=2">
     <script>try{var t=localStorage.getItem("huganime-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 
-    <!-- Speed: open the connections early and start the Spotlight request right now,
-         instead of waiting until the page has been parsed. Js/spotlight.js picks the result up. -->
     <link rel="preconnect" href="https://graphql.anilist.co">
     <link rel="preconnect" href="https://s4.anilist.co">
+    <link rel="preconnect" href="https://image.tmdb.org">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <script>
     (function () {
-      // Keep this query in sync with the fallback QUERY in Js/spotlight.js (same fields).
       var Q = "query{Page(page:1,perPage:40){media(type:ANIME,isAdult:false,status:RELEASING,sort:TRENDING_DESC){id siteUrl title{romaji english}bannerImage coverImage{extraLarge large}description(asHtml:false)format status episodes averageScore startDate{year month day}endDate{year month day}nextAiringEpisode{episode}trailer{id site}}}}";
       window.__spotlightQuery = Q;
       try {
@@ -26,9 +24,7 @@
         }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
         window.__spotlightData = p;
         p.then(function (j) {
-          // preload the first banner so the big image starts downloading before any script has run
           var m = (j && j.data && j.data.Page && j.data.Page.media) || [];
-          // same choice as pickSlides() in Js/spotlight.js: banner + trailer first, when there are at least 15 of them
           var wb = m.filter(function (x) { return x.bannerImage; });
           var wt = wb.filter(function (x) { return x.trailer && x.trailer.id && (x.trailer.site === "youtube" || x.trailer.site === "dailymotion"); });
           var pool = wt.length >= 15 ? wt : wb;
@@ -43,19 +39,20 @@
     })();
     </script>
     
-    <link rel="stylesheet" href="./Css/home.css">
-    <link rel="stylesheet" href="./Css/scrollbar.css">
-    <link rel="stylesheet" href="./Css/nav-links.css">
-    <link rel="stylesheet" href="./Css/footer.css">
-    <link rel="stylesheet" href="./Css/home-schedule.css">
-    <link rel="stylesheet" href="./Css/modal.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="/css/home.css">
+    <link rel="stylesheet" href="/css/scrollbar.css">
+    <link rel="stylesheet" href="/css/nav-links.css">
+    <link rel="stylesheet" href="/css/footer.css">
+    <link rel="stylesheet" href="/css/home-schedule.css">
+    <link rel="stylesheet" href="/css/modal.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
     <noscript>
-      <link rel="stylesheet" href="./Css/modal.css">
+      <link rel="stylesheet" href="/css/modal.css">
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     </noscript>
 <script>try{var d=document.documentElement;if(d.dataset.theme==="custom"){var o=JSON.parse(localStorage.getItem("huganime-custom-theme")||"null");if(o){var k,n,s=d.style,l=document.querySelector('link[href$="nav-links.css"]');for(k in o.vars)s.setProperty(k,o.vars[k]);for(k in o.attrs)d.setAttribute(k,o.attrs[k]);if(l){n=document.createElement("link");n.rel="stylesheet";n.setAttribute("blocking","render");n.href=l.href.replace("nav-links.css","custom-theme.css");document.head.appendChild(n)}}}}catch(e){}</script>
   <script>try{if(localStorage.getItem("huganime-local-login-v1")||sessionStorage.getItem("huganime-local-login-v1"))document.documentElement.classList.add("acct-signed-in")}catch(e){}</script>
+  <link rel="stylesheet" href="/css/miniplayer.css">
 </head>
 <body>
     <header class="site-header" id="page-top">
@@ -191,7 +188,6 @@
 
     <div class="page-grid">
     <div class="container">
-      <!-- ===== Announcements (above Continue Watching). Edit the text / links here; the notice and pinned bars remember when they are closed. ===== -->
       <section class="home-notices" aria-label="Announcements">
         <div class="home-notice" data-dismiss-key="notice-bookmark">
           <i class="fa-solid fa-bookmark home-notice__icon" aria-hidden="true"></i>
@@ -319,7 +315,6 @@
       </a>
       <div class="hug-footer_pill">
         Join now
-        <!-- SOCIAL LINKS: change the Reddit and Discord addresses in the two href="" below -->
         <a class="hug-footer_social hug-footer_social--reddit" href="https://www.reddit.com/user/Mirai-Animedev/" target="_blank" rel="noopener noreferrer" aria-label="HugAnime on Reddit">
           <svg class="hug-footer_icon hug-footer_icon--reddit" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false"><path d="M0 256C0 114.6 114.6 0 256 0s256 114.6 256 256-114.6 256-256 256H37.1c-13.7 0-20.5-16.5-10.9-26.2L75 437C28.7 390.7 0 326.7 0 256m349.6-102.4c23.6 0 42.7-19.1 42.7-42.7s-19.1-42.7-42.7-42.7c-20.6 0-37.8 14.6-41.8 34-34.5 3.7-61.4 33-61.4 68.4v.2c-37.5 1.6-71.8 12.3-99 29.1-10.1-7.8-22.8-12.5-36.5-12.5-33 0-59.8 26.8-59.8 59.8 0 24 14.1 44.6 34.4 54.1 2 69.4 77.6 125.2 170.6 125.2s168.7-55.9 170.6-125.3c20.2-9.6 34.1-30.2 34.1-54 0-33-26.8-59.8-59.8-59.8-13.7 0-26.3 4.6-36.4 12.4-27.4-17-62.1-27.7-100-29.1v-.2c0-25.4 18.9-46.5 43.4-49.9 4.4 18.8 21.3 32.8 41.5 32.8zm-172.5 93.3c16.7 0 29.5 17.6 28.5 39.3s-13.5 29.6-30.3 29.6-31.4-8.8-30.4-30.5S160.3 247 177 247zm190.1 38.3c1 21.7-13.7 30.5-30.4 30.5s-29.3-7.9-30.3-29.6 11.8-39.3 28.5-39.3 31.2 16.6 32.1 38.3zm-48.1 56.7c-10.3 24.6-34.6 41.9-63 41.9s-52.7-17.3-63-41.9c-1.2-2.9.8-6.2 3.9-6.5 18.4-1.9 38.3-2.9 59.1-2.9s40.7 1 59.1 2.9c3.1.3 5.1 3.6 3.9 6.5"/></svg>
         </a>
@@ -336,7 +331,7 @@
       <li><a href="#">Watch2Gether</a></li>
       <li><a href="#">Request Anime</a></li>
       <li><a href="/contact">Contact</a></li>
-      <li><a href="#" data-story-open data-story-image="/Assets/devs-story.jpg" aria-haspopup="dialog">Devs</a></li>
+      <li><a href="#" data-story-open data-story-image="/assets/devs-story.jpg" aria-haspopup="dialog">Devs</a></li>
     </ul>
 
     <p class="hug-footer_copy">Copyright &copy; HugAnime. All Rights Reserved</p>
@@ -344,28 +339,27 @@
   </div>
 </footer>
 
-<script src="./Js/title-lang.js"></script>
-    <script src="./Js/story-modal.js"></script>
-<script src="./Js/navbar.js"></script>
-<script src="./Js/auth-modal.js"></script>
-<script src="./Js/spotlight.js"></script>
-<script src="./Js/topanime.js"></script>
-<script src="./Js/upcoming.js"></script>
-<script src="./Js/rows.js"></script>
-<script src="./Js/dub-badges.js"></script>
-<script src="./Js/home-schedule.js"></script>
-<script src="./Js/slidebar.js"></script>
-<script src="./Js/home-notices.js"></script>
+<script src="/js/features/title-lang.js"></script>
+    <script src="/js/features/story-modal.js"></script>
+<script src="/js/features/navbar.js"></script>
+<script src="/js/features/miniplayer.js" defer></script>
+<script src="/js/features/auth-modal.js"></script>
+<script src="/js/pages/spotlight.js"></script>
+<script src="/js/pages/topanime.js"></script>
+<script src="/js/pages/upcoming.js"></script>
+<script src="/js/pages/rows.js"></script>
+<script src="/js/features/dub-badges.js"></script>
+<script src="/js/pages/home-schedule.js"></script>
+<script src="/js/features/slidebar.js"></script>
+<script src="/js/pages/home-notices.js"></script>
 <script>
-/* Parts that nobody needs in the first second (details popup, search, AI assistant) load
-   once the page is drawn, one after the other, so they never compete with the first view. */
 (function () {
   var later = ["modal", "search", "ai-assistant"];
   function load() {
     later.forEach(function (name) {
       var s = document.createElement("script");
-      s.src = "./Js/" + name + ".js";
-      s.async = false;                 // keep this order
+      s.src = "/js/features/" + name + ".js";
+      s.async = false;
       document.body.appendChild(s);
     });
   }
@@ -373,37 +367,24 @@
   if (document.readyState === "complete") go(); else window.addEventListener("load", go, { once: true });
 })();
 </script>
-<!-- ==========================================================================
-     HUGANIME WELCOME AUDIO  (visit 1, 3 and 5 only)
-     PASTE THIS WHOLE BLOCK in Public/home.html, right BEFORE the closing
-     </body> tag (after your last <script src="./Js/slidebar.js"></script>).
-     Self-contained: CSS + HTML + JS in one block.
-     Behaviour: appears in the CENTER, autoplays, an animated sound wave moves
-     while the voice speaks, the English caption is typed out like a
-     typewriter, then everything fades out when the audio ends.
-     ========================================================================== -->
 
-<!-- 1) STYLES ---------------------------------------------------------------
-     Edit ONLY the variables in .ha-welcome to restyle the widget.            -->
 <style>
   .ha-welcome {
-    /* ---- EASY-SWAP DESIGN TOKENS ---------------------------------------- */
-    --ha-bg:        rgb(18 31 38 / 94%);          /* widget background (matches #121f26 page) */
-    --ha-text:      #f4f4f5;                      /* caption text colour                       */
-    --ha-accent:    var(--accent, #4ed9ff);       /* wave, cursor, border (follows site theme) */
-    --ha-border:    1px solid var(--ha-accent);   /* border                                    */
-    --ha-radius:    16px;                         /* corner roundness                          */
-    --ha-font:      Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;           /* status text font        */
-    --ha-type-font: "Courier New", ui-monospace, Menlo, Consolas, monospace; /* typewriter font */
-    --ha-caption-size: 19px;                      /* caption font size                         */
-    --ha-wave-height:  48px;                      /* sound wave height                         */
-    --ha-bar-width:    4px;                       /* sound wave bar thickness                  */
+    --ha-bg:        rgb(18 31 38 / 94%);
+    --ha-text:      #f4f4f5;
+    --ha-accent:    var(--accent, #4ed9ff);
+    --ha-border:    1px solid var(--ha-accent);
+    --ha-radius:    16px;
+    --ha-font:      Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    --ha-type-font: "Courier New", ui-monospace, Menlo, Consolas, monospace;
+    --ha-caption-size: 19px;
+    --ha-wave-height:  48px;
+    --ha-bar-width:    4px;
     --ha-padding:   22px 24px 18px;
-    --ha-width:     440px;                        /* max width                                 */
-    --ha-margin:    16px;                         /* min gap to screen edges on small screens  */
+    --ha-width:     440px;
+    --ha-margin:    16px;
     --ha-shadow:    0 18px 50px rgb(0 0 0 / 55%);
-    --ha-z:         1000;                         /* above header (100), below modal           */
-    /* ---------------------------------------------------------------------- */
+    --ha-z:         1000;
 
     position: fixed;
     top: 50%;
@@ -421,13 +402,12 @@
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
 
-    /* smooth display state (toggled by JS via .is-visible) */
     opacity: 0;
     transform: translate(-50%, calc(-50% + 16px));
     pointer-events: none;
     transition: opacity .4s ease, transform .4s ease;
   }
-  .ha-welcome[hidden] { display: none; }          /* fully hidden on non-trigger visits */
+  .ha-welcome[hidden] { display: none; }
   .ha-welcome.is-visible {
     opacity: 1;
     transform: translate(-50%, -50%);
@@ -447,7 +427,6 @@
   }
   .ha-welcome__close:hover { opacity: 1; }
 
-  /* --- typewriter caption: invisible full text reserves the space, typed text sits on top --- */
   .ha-welcome__caption {
     position: relative;
     margin: 6px 0 18px;
@@ -459,7 +438,7 @@
   }
   .ha-welcome__ghost { visibility: hidden; }
   .ha-welcome__text  { position: absolute; inset: 0; }
-  .ha-welcome__text::after {                      /* blinking cursor */
+  .ha-welcome__text::after {
     content: "";
     display: inline-block;
     width: .55ch;
@@ -471,7 +450,6 @@
   }
   @keyframes ha-blink { 50% { opacity: 0; } }
 
-  /* --- play/pause button + sound wave --- */
   .ha-welcome__player { display: flex; align-items: center; gap: 14px; }
   .ha-welcome__btn {
     flex: none;
@@ -499,7 +477,7 @@
     height: 100%;
     border-radius: 999px;
     background: var(--ha-accent);
-    transform: scaleY(.12);                       /* resting (paused) height */
+    transform: scaleY(.12);
     animation: ha-wave var(--ha-dur, .9s) ease-in-out infinite alternate;
     animation-delay: var(--ha-delay, 0s);
     animation-play-state: paused;
@@ -518,13 +496,9 @@
   }
 </style>
 
-<!-- 2) HTML -----------------------------------------------------------------
-     Starts hidden. The audio file is NOT loaded until JS activates it.
-     (No native controls: the round button + wave replace them.)              -->
 <div class="ha-welcome" id="haWelcome" role="dialog" aria-label="Welcome message" hidden>
   <button type="button" class="ha-welcome__close" id="haWelcomeClose" aria-label="Close welcome message">&times;</button>
 
-  <!-- Caption = what the voice says (English), typed out by JS -->
   <p class="ha-welcome__caption" aria-label="Hello! and Welcome to HugAnime, please enjoy your stay!">
     <span class="ha-welcome__ghost" aria-hidden="true">Hello! and Welcome to HugAnime, please enjoy your stay!</span>
     <span class="ha-welcome__text" id="haWelcomeText" aria-hidden="true"></span>
@@ -535,20 +509,18 @@
     <div class="ha-welcome__wave" id="haWelcomeWave" aria-hidden="true"></div>
   </div>
 
-  <!-- Path is relative to Public//home -> ../Assets/welcome.mp3 -->
-  <audio id="haWelcomeAudio" preload="none" data-src="../Assets/welcome.mp3"></audio>
+  <audio id="haWelcomeAudio" preload="none" data-src="/assets/welcome.mp3"></audio>
   <p class="ha-welcome__status" id="haWelcomeStatus" aria-live="polite"></p>
 </div>
 
-<!-- 3) JAVASCRIPT (vanilla) --------------------------------------------------->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
 
-  var STORAGE_KEY   = "huganime-welcome-visits"; // localStorage key for the counter
-  var ACTIVE_VISITS = [1, 3, 5];                 // visits that show + play the audio
-  var BAR_COUNT     = 28;                        // number of bars in the sound wave
-  var TYPE_SPEED    = 0.9;                       // text finishes typing at 90% of the audio length
+  var STORAGE_KEY   = "huganime-welcome-visits";
+  var ACTIVE_VISITS = [1, 3, 5];
+  var BAR_COUNT     = 28;
+  var TYPE_SPEED    = 0.9;
 
   var box    = document.getElementById("haWelcome");
   var audio  = document.getElementById("haWelcomeAudio");
@@ -559,23 +531,20 @@ document.addEventListener("DOMContentLoaded", function () {
   var textEl = document.getElementById("haWelcomeText");
   if (!box || !audio || !status || !close || !btn || !wave || !textEl) return;
 
-  // --- count this page load / refresh -----------------------------------
   var visits = 0;
   try {
     visits = (parseInt(localStorage.getItem(STORAGE_KEY), 10) || 0) + 1;
     localStorage.setItem(STORAGE_KEY, String(visits));
   } catch (e) {
-    return; // storage unavailable (e.g. blocked) -> keep everything hidden
+    return;
   }
 
-  // --- visits other than 1, 3, 5: stay hidden, no audio, no download -----
   if (ACTIVE_VISITS.indexOf(visits) === -1) return;
 
-  // --- build the sound-wave bars (taller in the middle, varied speeds) ----
   for (var i = 0; i < BAR_COUNT; i++) {
     var bar = document.createElement("span");
     bar.className = "ha-welcome__bar";
-    var envelope = Math.sin(Math.PI * (i + 0.5) / BAR_COUNT);              // 0..1, peak in the middle
+    var envelope = Math.sin(Math.PI * (i + 0.5) / BAR_COUNT);
     var h = 0.25 + 0.75 * envelope * (0.55 + 0.45 * Math.abs(Math.sin(i * 12.9898)));
     bar.style.setProperty("--ha-h", h.toFixed(2));
     bar.style.setProperty("--ha-dur", (0.55 + 0.5 * Math.abs(Math.sin(i * 7.31))).toFixed(2) + "s");
@@ -583,30 +552,27 @@ document.addEventListener("DOMContentLoaded", function () {
     wave.appendChild(bar);
   }
 
-  // --- typewriter, driven by the audio's current time ---------------------
   var TEXT = "Hello! and Welcome to HugAnime, please enjoy your stay!";
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var raf = 0;
 
   function renderTyping() {
     var dur = audio.duration;
-    if (!isFinite(dur) || dur <= 0) dur = 5;                               // fallback until metadata loads
+    if (!isFinite(dur) || dur <= 0) dur = 5;
     var p = Math.min(1, audio.currentTime / (dur * TYPE_SPEED));
     textEl.textContent = TEXT.slice(0, Math.ceil(p * TEXT.length));
     if (!audio.paused && !audio.ended) raf = requestAnimationFrame(renderTyping);
   }
-  if (reduceMotion) textEl.textContent = TEXT;                             // no typing animation
+  if (reduceMotion) textEl.textContent = TEXT;
 
-  // --- fade out, then remove from view ----------------------------------
   function hideWidget() {
     audio.pause();
     cancelAnimationFrame(raf);
     box.classList.remove("is-visible");
-    setTimeout(function () { box.hidden = true; }, 450);                   // wait for fade-out
+    setTimeout(function () { box.hidden = true; }, 450);
   }
   close.addEventListener("click", hideWidget);
 
-  // --- audio state -> UI ----------------------------------------------------
   function setPlaying(on) {
     box.classList.toggle("is-playing", on);
     btn.innerHTML = on ? "&#10074;&#10074;" : "&#9654;";
@@ -621,14 +587,13 @@ document.addEventListener("DOMContentLoaded", function () {
   audio.addEventListener("pause", function () { setPlaying(false); });
   audio.addEventListener("seeked", function () { if (!reduceMotion) renderTyping(); });
   audio.addEventListener("ended", function () {
-    textEl.textContent = TEXT;                                             // make sure the full text shows
-    setTimeout(hideWidget, 500);                                           // disappear when audio is done
+    textEl.textContent = TEXT;
+    setTimeout(hideWidget, 500);
   });
   audio.addEventListener("error", function () {
     status.textContent = "Audio file could not be loaded.";
   });
 
-  // round button = play / pause (also the fallback if autoplay is blocked)
   btn.addEventListener("click", function () {
     if (audio.paused) {
       var p = audio.play();
@@ -640,10 +605,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // --- active visit: reveal widget (centered) and autoplay --------------
   audio.src = audio.getAttribute("data-src");
   box.hidden = false;
-  // two frames so the CSS transition runs
   requestAnimationFrame(function () {
     requestAnimationFrame(function () { box.classList.add("is-visible"); });
   });
@@ -651,13 +614,11 @@ document.addEventListener("DOMContentLoaded", function () {
   var attempt = audio.play();
   if (attempt && typeof attempt.catch === "function") {
     attempt.catch(function () {
-      // Browser blocked autoplay: user presses the round play button (it still hides when finished)
       status.textContent = "Autoplay was blocked by your browser \u2014 press play \u25B6";
     });
   }
 });
 </script>
-<!-- ============================ END WELCOME AUDIO ============================ -->
 
 </body>
 </html>

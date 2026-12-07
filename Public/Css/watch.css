@@ -1,4 +1,3 @@
-/* Watch page: deep black canvas, charcoal panels. Accent colour comes from navbar.css (follows the Theme switcher). */
 :root {
   --bg: #000000;
   --panel: #0d0f10;
@@ -23,7 +22,7 @@ html {
 html,
 body {
   max-width: 100%;
-  overflow-x: clip;             /* nothing can push the page sideways on phones */
+  overflow-x: clip;
 }
 
 body {
@@ -59,7 +58,6 @@ a {
   outline-offset: 2px;
 }
 
-/* ---------- top bar + page width ---------- */
 .page {
   width: min(1180px, calc(100% - 24px));
   margin-inline: auto;
@@ -76,7 +74,6 @@ a {
   padding-bottom: 56px;
 }
 
-/* ---------- notices ---------- */
 .notice {
   display: flex;
   align-items: center;
@@ -118,10 +115,9 @@ a {
   color: var(--text);
 }
 
-/* ---------- player ---------- */
 .player {
   overflow: hidden;
-  border-radius: 0 0 var(--radius) var(--radius);   /* square video, only the control bar's bottom corners are softly rounded */
+  border-radius: 0 0 var(--radius) var(--radius);
   background: var(--panel);
 }
 
@@ -133,7 +129,6 @@ a {
   background: #000;
 }
 
-/* the episode's picture shows behind the play button until the video starts */
 .player_stage--poster {
   background:
     linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.35)),
@@ -172,7 +167,7 @@ a {
   height: auto;
   max-height: 70%;
   object-fit: contain;
-  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.55));   /* the GIF is transparent: the shadow follows her outline */
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.55));
 }
 
 @keyframes player-spin {
@@ -219,7 +214,7 @@ a {
 
 .player_note {
   position: absolute;
-  z-index: 4;                                       /* stays readable above the loading screen */
+  z-index: 4;
   right: 12px;
   bottom: 12px;
   left: 12px;
@@ -237,7 +232,6 @@ a {
   display: none;
 }
 
-/* ---------- control deck ---------- */
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -313,7 +307,6 @@ a {
   margin-left: auto;
 }
 
-/* ---------- servers ---------- */
 .server-selection {
   display: grid;
   grid-template-columns: minmax(210px, 27%) 1fr;
@@ -372,7 +365,6 @@ a {
   color: var(--muted);
 }
 
-/* small square-cornered boxes, all in one straight row (scrolls sideways instead of wrapping on narrow screens) */
 .server-pills {
   display: flex;
   flex: 1;
@@ -419,7 +411,6 @@ a {
   font-weight: 700;
 }
 
-/* ---------- episodes ---------- */
 .console {
   padding: 14px;
   border-radius: var(--radius);
@@ -561,7 +552,6 @@ a {
   color: var(--muted);
 }
 
-/* ---------- series info ---------- */
 .series {
   display: grid;
   grid-template-columns: minmax(180px, 270px) minmax(0, 1fr);
@@ -671,7 +661,6 @@ a {
   display: none;
 }
 
-/* ---------- lights off ---------- */
 .lights {
   position: fixed;
   z-index: 90;
@@ -688,7 +677,6 @@ a {
   z-index: 100;
 }
 
-/* ---------- tablets and phones ---------- */
 @media (max-width: 820px) {
   .server-selection {
     grid-template-columns: minmax(0, 1fr);
@@ -698,7 +686,6 @@ a {
     padding: 14px;
   }
 
-  /* poster sits beside the title; description and details use the full width below */
   .series {
     grid-template-columns: minmax(110px, 170px) minmax(0, 1fr);
     column-gap: 16px;
@@ -707,7 +694,7 @@ a {
   }
 
   .series_info {
-    display: contents;          /* lets the title/desc/meta join the .series grid */
+    display: contents;
   }
 
   .series_cover {
@@ -849,9 +836,6 @@ a {
   }
 }
 
-/* control bar on phones and small tablets:
-   ONE compact row, nothing wraps below. Sizes scale with the screen width (vw) so every control
-   stays in its place; "Add to list" stays pinned at the right (icon only). */
 @media (max-width: 768px) {
   .controls {
     display: flex;
@@ -869,7 +853,7 @@ a {
     align-items: center;
     gap: 0;
     min-width: 0;
-    overflow-x: auto;              /* last-resort safety net on extremely narrow screens */
+    overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
   }
@@ -900,14 +884,12 @@ a {
     height: clamp(10px, 3vw, 13px);
   }
 
-  /* phones: drop Expand, Prev and Next to give the rest more room */
   #btn-expand,
   #btn-prev,
   #btn-next {
     display: none;
   }
 
-  /* Light: icon only (label stays for screen readers) */
   .controls_left > .ctrl:not(.ctrl--toggle) span,
   .ctrl--list #btn-list-text {
     position: absolute;
@@ -955,7 +937,7 @@ a {
 
 .ctrl svg,
 .ctrl_box {
-  flex: none;                   /* icons and checkboxes keep their size */
+  flex: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -964,11 +946,6 @@ a {
   }
 }
 
-/* =====================================================
-   WATCH LAYOUT (Aniwave-style structure, Huganime look)
-   desktop: main column + right "Related" sidebar
-   <= 1024px: single column, order = info -> related -> comments -> recommended
-   ===================================================== */
 .watch-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
@@ -999,7 +976,6 @@ a {
   line-height: 1.2;
 }
 
-/* ---------- sidebar: related ---------- */
 .side-head {
   display: flex;
   align-items: center;
@@ -1036,15 +1012,14 @@ a {
 
 .rel-list {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   max-height: calc(100vh - 110px);
-  padding-right: 6px;          /* keeps the cards clear of the scrollbar */
+  padding-right: 6px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-/* slim dark scrollbar (no arrow buttons), accent colour on hover */
 .rel-list::-webkit-scrollbar {
   width: 8px;
 }
@@ -1066,7 +1041,6 @@ a {
   background: var(--accent);
 }
 
-/* Firefox */
 @supports not selector(::-webkit-scrollbar) {
   .rel-list {
     scrollbar-color: rgb(var(--accent-rgb, 78 217 255) / 60%) transparent;
@@ -1074,8 +1048,103 @@ a {
   }
 }
 
-.rel-list.is-collapsed > .rel-card:nth-child(n + 6) {
+.rel-list.is-collapsed > :nth-child(n + 6) {
   display: none;
+}
+
+.rel-rich {
+  display: grid;
+  grid-template-columns: minmax(130px, 44%) minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.12s ease;
+}
+
+.rel-rich:hover,
+.rel-rich:focus-visible {
+  background: var(--panel);
+}
+
+.rel-rich_thumb {
+  position: relative;
+  align-self: start;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+
+.rel-rich_thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+.rel-rich_badge {
+  position: absolute;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 92%);
+  color: #000;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.rel-rich_badge--score {
+  top: 8px;
+  left: 8px;
+}
+
+.rel-rich_badge--eps {
+  right: 8px;
+  bottom: 8px;
+  background: rgb(0 0 0 / 70%);
+  color: #fff;
+}
+
+.rel-rich_body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rel-rich_title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.rel-rich_desc {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.rel-rich_meta {
+  margin: auto 0 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rel-card {
@@ -1152,7 +1221,6 @@ a {
   font-weight: 600;
 }
 
-/* ---------- buttons ---------- */
 .btn-solid {
   display: inline-flex;
   min-height: 44px;
@@ -1176,7 +1244,6 @@ a {
   display: none;
 }
 
-/* ---------- comments ---------- */
 .comments,
 .recommended {
   padding: 16px;
@@ -1276,7 +1343,6 @@ a {
   white-space: pre-line;
 }
 
-/* ---------- recommended ---------- */
 .recommended[hidden] {
   display: none;
 }
@@ -1288,7 +1354,6 @@ a {
   margin-top: 14px;
 }
 
-/* ---------- smaller screens: sidebar drops under the series info ---------- */
 @media (max-width: 1024px) {
   .watch-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -1317,11 +1382,10 @@ a {
   }
 }
 
-/* ---------- episode cards: picture, title, short description, air date ---------- */
 .ep-grid:not(.ep-grid--compact) {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   max-height: 640px;
-  padding: 14px 6px 6px;         /* room for the current episode's outline, which the scrolling list would otherwise cut off */
+  padding: 14px 6px 6px;
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -1358,7 +1422,7 @@ a {
 }
 
 .ep_thumb--cover img {
-  opacity: 0.45;                 /* the anime's cover stands in until / unless the episode has its own picture */
+  opacity: 0.45;
   filter: blur(1px);
 }
 

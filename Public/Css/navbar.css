@@ -1,5 +1,3 @@
-/* Shared HugAnime nav bar + side menu. Extracted from home.css so the watch page can use the exact same header.
-   Includes the accent colour variables and the Theme switcher swatches. */
 :root {
   --accent: #4ed9ff;
   --accent-rgb: 78 217 255;
@@ -54,13 +52,12 @@
 }
 
 .logo-anime {
-  position: relative;                                /* the staff lies across the top of this pill */
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 3px 12px;
   border-radius: 10px;
-  /* Frieren's hair: soft lavender-silver, light at the top */
   background: linear-gradient(to bottom, var(--logo-from, #efeefa), var(--logo-to, #b4b3d6));
   box-shadow:
     0 0 8px rgb(var(--logo-glow, 190 188 228) / 40%),
@@ -74,7 +71,6 @@
   transition: opacity 160ms ease;
 }
 
-/* Frieren, to the left of HUG (transparent PNG, Assets/logo-frieren.png) */
 .brand::before,
 .nav-drawer-brand::before {
   content: "";
@@ -82,19 +78,18 @@
   width: 44px;
   height: 44px;
   margin-right: -2px;
-  background: url("/Assets/logo-frieren.png") center / contain no-repeat;
+  background: url("/assets/logo-frieren.png") center / contain no-repeat;
 }
 
-/* Her staff, laid across the top of ANIME (Assets/logo-staff.png): tilted like a "/" but flatter, head up on the right */
 .logo-anime::after {
   content: "";
   position: absolute;
   z-index: 1;
-  left: var(--staff-x, 10%);                        /* the staff stands on the "A" side of ANIME */
+  left: var(--staff-x, 10%);
   top: var(--staff-y, -8px);
   width: var(--staff-w, 28px);
   height: var(--staff-h, 46px);
-  background: url("/Assets/logo-staff.png") center / contain no-repeat;
+  background: url("/assets/logo-staff.png") center / contain no-repeat;
   transform: translate(-50%, -50%) rotate(var(--staff-tilt, 42deg));
   pointer-events: none;
 }
@@ -113,7 +108,6 @@
   }
 }
 
-/* mobile: no Frieren picture next to HUG in the top bar and footer (it is too tight there); the side menu logo keeps it */
 @media (max-width: 768px) {
   .brand::before {
     display: none;
@@ -193,8 +187,6 @@
   font-size: 1rem;
 }
 
-/* hide the browser's built-in X, the Clear button does the same job */
-
 .nav-search input::-webkit-search-cancel-button,
 .nav-search input::-webkit-search-decoration {
   display: none;
@@ -222,8 +214,6 @@
   font-weight: 700;
   line-height: 1;
 }
-
-/* inner outline makes the double-border keycap look */
 
 .nav-search > kbd::after {
   position: absolute;
@@ -255,8 +245,6 @@
   outline: 0;
 }
 
-/* idle: the K keycap shows. Open or typing: Clear shows instead */
-
 .nav-search.is-open .search-clear,
 .nav-search.has-text .search-clear {
   display: inline;
@@ -266,8 +254,6 @@
 .nav-search.has-text > kbd {
   display: none;
 }
-
-/* dropdown that slides down when the search is opened and back up when closed */
 
 .search-panel {
   position: absolute;
@@ -596,8 +582,6 @@
   transform: translateX(0);
 }
 
-/* header: logo + round close button, with a divider underneath */
-
 .nav-drawer-header {
   display: flex;
   min-height: 62px;
@@ -637,8 +621,6 @@
   color: #fff;
   background: rgb(255 255 255 / 14%);
 }
-
-/* the header stays put; the rest scrolls (scrollbar hidden) so nothing is clipped on short screens */
 
 .nav-drawer-body {
   display: flex;
@@ -694,8 +676,6 @@
   transition: color 150ms ease, background 150ms ease;
 }
 
-/* plain outline icon, no box around it */
-
 .nav-drawer-icon {
   display: grid;
   width: 20px;
@@ -736,7 +716,7 @@
   align-items: center;
   gap: 10px;
 
-  width: 80%; /* mas maiksi */
+  width: 80%;
   min-height: 46px;
 
   padding: 7px 10px;
@@ -795,8 +775,6 @@
   font-size: .7rem;
   color: #7d84ac;
 }
-
-/* theme + language; sits at the bottom, or right after the list when the screen is short */
 
 .nav-drawer-settings {
   display: flex;
@@ -903,8 +881,6 @@
   box-shadow: 0 0 14px rgb(255 255 255 / 25%);
 }
 
-/* short screens (landscape phones, small devices): tighter spacing, still easy to tap */
-
 @media (max-height: 640px) {
   .nav-drawer-header { min-height: 54px; }
   .nav-drawer-close { width: 30px; height: 30px; flex-basis: 30px; }
@@ -921,8 +897,6 @@
   .nav-drawer-link { min-height: 38px; gap: 12px; }
   .theme-swatch { height: 42px; }
 }
-
-/* very narrow screens */
 
 @media (max-width: 340px) {
   .nav-drawer { width: 92vw; }
@@ -1151,7 +1125,6 @@
     display:block;
 }
 
-/* adult (18+) toggle in the search panel */
 .search-tabs { align-items: center; }
 .search-adult {
   display: inline-flex;
@@ -1203,7 +1176,6 @@
   vertical-align: middle;
 }
 
-/* signed-in profile button: the same Font Awesome person icon as the rest of the navbar, in the page itself */
 html.acct-signed-in .sign-in-button { display: none !important; }
 .acct-nav { width: 36px; height: 36px; flex: 0 0 36px; }
 html.acct-signed-in .acct-nav,
@@ -1231,7 +1203,6 @@ html.acct-signed-in .acct-nav:hover { color: #fff; transform: scale(1.05); }
 .acct-nav .acct-dot[data-state="invisible"] { background: #71717a; }
 @media (max-width: 480px) { .acct-nav { width: 34px; height: 34px; flex-basis: 34px; font-size: 26px; } }
 
-/* side-menu close button: small on phones (last rule on purpose, so it wins over the short-screen rules above) */
 @media (max-width: 640px) {
   .nav-drawer-close { width: 26px; height: 26px; flex-basis: 26px; font-size: 0.7rem; }
 }

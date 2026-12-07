@@ -6,14 +6,13 @@
   <title>TikTok Mode | HugAnime</title>
   <meta name="description" content="Swipe through short anime clips on HugAnime.">
   <meta name="theme-color" content="#000000">
-  <link rel="icon" type="image/png" href="../Assets/favicon-frieren.png?v=2">
+  <link rel="icon" type="image/png" href="/assets/favicon-frieren.png?v=2">
   <script>try{var t=localStorage.getItem("huganime-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="./Css/tiktok.css">
+  <link rel="stylesheet" href="/css/tiktok.css">
 </head>
 <body class="tt-body">
   <div class="tt-app" id="tt-app">
 
-    <!-- top bar: back, For You / Following, sound -->
     <header class="tt-top">
       <a class="tt-top-btn" href="/home" aria-label="Back to HugAnime">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
@@ -30,10 +29,8 @@
       </button>
     </header>
 
-    <!-- the feed: one video per screen, swipe / scroll to the next one -->
     <main class="tt-feed" id="tt-feed" tabindex="0" aria-label="Video feed. Use the up and down arrow keys to change video."></main>
 
-    <!-- desktop only: up / down buttons next to the phone-shaped feed -->
     <nav class="tt-desk-nav" aria-label="Change video">
       <button class="tt-desk-btn" id="tt-prev" type="button" aria-label="Previous video">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
@@ -43,7 +40,6 @@
       </button>
     </nav>
 
-    <!-- comments sheet -->
     <div class="tt-sheet" id="tt-comments" role="dialog" aria-modal="true" aria-labelledby="tt-comments-title" hidden>
       <div class="tt-sheet-scrim" data-close></div>
       <section class="tt-sheet-panel">
@@ -61,7 +57,6 @@
       </section>
     </div>
 
-    <!-- share sheet -->
     <div class="tt-sheet tt-sheet--small" id="tt-share" role="dialog" aria-modal="true" aria-labelledby="tt-share-title" hidden>
       <div class="tt-sheet-scrim" data-close></div>
       <section class="tt-sheet-panel">
@@ -87,7 +82,7 @@
     <div class="tt-toast" id="tt-toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="./Js/tiktok-data.js"></script>
-  <script src="./Js/tiktok.js"></script>
+  <script src="/js/pages/tiktok-data.js"></script>
+  <script src="/js/pages/tiktok.js"></script>
 </body>
 </html>

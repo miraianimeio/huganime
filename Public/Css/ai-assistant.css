@@ -1,14 +1,8 @@
-/* ==========================================================================
-   HugAnime AI assistant (home page) - iPhone "Liquid Glass" style
-   Follows the site theme through --accent / --accent-rgb.
-   Tweak the look by editing the variables on .ha-ai-root.
-   ========================================================================== */
-
 .ha-ai-root {
   --ai-accent: var(--accent, #4ed9ff);
   --ai-accent-rgb: var(--accent-rgb, 78 217 255);
-  --ai-orb: 96px;                 /* orb size when it is in the centre */
-  --ai-orb-corner: 62px;          /* orb size when it waits in the corner */
+  --ai-orb: 96px;
+  --ai-orb-corner: 62px;
   --ai-glass: linear-gradient(145deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 5%) 55%, rgb(255 255 255 / 10%));
   --ai-glass-line: rgb(255 255 255 / 26%);
   --ai-text: #f6f8fa;
@@ -19,7 +13,6 @@
   color: var(--ai-text);
 }
 
-/* ---------- dimmed, blurred backdrop ---------------------------------- */
 .ha-ai__scrim {
   position: fixed;
   inset: 0;
@@ -32,7 +25,6 @@
 }
 .ha-ai-root.is-open .ha-ai__scrim { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .45s ease, visibility 0s; }
 
-/* ---------- the orb (button in the corner -> moves to the centre) ------ */
 .ha-ai__orb {
   position: fixed;
   left: 0;
@@ -70,15 +62,12 @@
     0 10px 30px rgb(0 0 0 / 45%),
     0 0 34px rgb(var(--ai-accent-rgb) / 38%);
 }
-/* the "breathing" only runs while the orb is hovered, focused or speaking: it redraws big glowing shadows every
-   frame, which kept the whole page busy even when nobody touched it */
 .ha-ai__orb:hover .ha-ai__orb-body,
 .ha-ai__orb:focus-visible .ha-ai__orb-body,
 .ha-ai-root.is-speaking .ha-ai__orb-body {
   will-change: transform;
   animation: ha-ai-breathe 4.2s ease-in-out infinite;
 }
-/* slow-moving light inside the glass */
 .ha-ai__orb-body::after {
   content: "";
   position: absolute;
@@ -96,7 +85,6 @@
   height: 44%;
   z-index: 1;
 }
-/* ring that pulses while the voice is speaking */
 .ha-ai__orb::before {
   content: "";
   position: absolute;
@@ -110,7 +98,6 @@
 .ha-ai-root.is-open .ha-ai__orb-body { animation: none; }
 .ha-ai__orb:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 
-/* small "Ask me" label that sits next to the corner orb */
 .ha-ai__hint {
   position: fixed;
   z-index: 1110;
@@ -133,7 +120,6 @@
 }
 .ha-ai-root.show-hint:not(.is-open) .ha-ai__hint { opacity: 1; transform: none; }
 
-/* ---------- the glass panel ------------------------------------------- */
 .ha-ai__stage {
   position: fixed;
   z-index: 1100;
@@ -164,7 +150,6 @@
   scrollbar-width: none;
 }
 .ha-ai__stage::-webkit-scrollbar { display: none; }
-/* specular highlight along the top edge, like Liquid Glass */
 .ha-ai__stage::before {
   content: "";
   position: absolute;
@@ -203,7 +188,6 @@
 .ha-ai__close:hover { background: rgb(255 255 255 / 20%); }
 .ha-ai__close:active { transform: scale(.92); }
 
-/* ---------- caption (typed out while the voice plays) ----------------- */
 .ha-ai__caption {
   position: relative;
   min-height: 9.6em;
@@ -215,9 +199,9 @@
   text-align: center;
   text-wrap: pretty;
 }
-.ha-ai__ghost { visibility: hidden; }          /* reserves the full height */
+.ha-ai__ghost { visibility: hidden; }
 .ha-ai__typed { position: absolute; inset: 0; }
-.ha-ai__typed::after {                           /* blinking cursor while typing */
+.ha-ai__typed::after {
   content: "";
   display: inline-block;
   width: 2px;
@@ -230,7 +214,6 @@
 }
 .ha-ai-root.is-done .ha-ai__typed::after { display: none; }
 
-/* ---------- play/pause + wave ----------------------------------------- */
 .ha-ai__player { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .ha-ai__play {
   flex: none;
@@ -265,7 +248,6 @@
 }
 .ha-ai-root.is-speaking .ha-ai__bar { animation-play-state: running; }
 
-/* ---------- question chips -------------------------------------------- */
 .ha-ai__list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ha-ai__chip {
   display: block;
@@ -298,14 +280,12 @@
   outline-offset: 2px;
 }
 
-/* ---------- animations -------------------------------------------------- */
 @keyframes ha-ai-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
 @keyframes ha-ai-spin { to { transform: rotate(360deg); } }
 @keyframes ha-ai-ring { 0% { opacity: .85; transform: scale(.92); } 100% { opacity: 0; transform: scale(1.35); } }
 @keyframes ha-ai-blink { 50% { opacity: 0; } }
 @keyframes ha-ai-wave { from { transform: scaleY(.1); } to { transform: scaleY(var(--h, 1)); } }
 
-/* ---------- small screens ------------------------------------------------ */
 @media (max-width: 480px) {
   .ha-ai-root { --ai-orb: 84px; --ai-orb-corner: 56px; }
   .ha-ai__stage { border-radius: 30px; padding: calc(var(--ai-orb) + 36px) 14px 14px; }
@@ -316,7 +296,6 @@
   .ha-ai__caption { min-height: 7em; }
 }
 
-/* ---------- fallback when blur is not supported -------------------------- */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .ha-ai__stage { background: rgb(22 38 47 / 96%); }
 }

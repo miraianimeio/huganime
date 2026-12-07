@@ -1,0 +1,173 @@
+:root {
+  --mini-w: min(440px, calc(100vw - 24px));
+  --mini-foot: 68px;
+}
+
+.mini,
+.player.is-docked .player_stage {
+  position: fixed;
+  right: 16px;
+  bottom: 120px;
+  z-index: 1050;
+  width: var(--mini-w);
+  overflow: visible;
+  border-radius: 14px;
+  background: #0f0f10;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 60%), 0 0 0 1px rgb(255 255 255 / 8%);
+  animation: mini-in .25s ease;
+}
+
+.mini {
+  display: grid;
+  overflow: hidden;
+}
+
+.mini.is-dragging {
+  user-select: none;
+}
+
+.mini_stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000 center / cover no-repeat;
+}
+
+.mini_stage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.mini_foot {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--mini-foot);
+  padding: 0 10px 0 16px;
+  background: #0f0f10;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mini_info {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.mini_info strong,
+.mini_info span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini_info strong {
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.mini_info span {
+  color: rgb(255 255 255 / 60%);
+  font-size: 14px;
+}
+
+.mini_btn {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.mini_btn:hover {
+  background: rgb(255 255 255 / 14%);
+}
+
+.mini_menu {
+  position: relative;
+}
+
+.mini_menu_list {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: none;
+  min-width: 160px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #1c1c1e;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 60%);
+}
+
+.mini_menu.is-open .mini_menu_list {
+  display: grid;
+}
+
+.mini_menu_list a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.mini_menu_list a:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+.player.is-docked .player_stage {
+  display: block;
+  height: calc(var(--mini-w) * 9 / 16 + var(--mini-foot));
+  aspect-ratio: auto;
+  border: 0;
+}
+
+.player.is-docked .player_stage iframe {
+  inset: 0 0 auto 0;
+  height: calc(100% - var(--mini-foot));
+  border-radius: 14px 14px 0 0;
+}
+
+.dock_bar {
+  display: none;
+}
+
+.player.is-docked .dock_bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  border-radius: 0 0 14px 14px;
+}
+
+.player.is-docked .player_play,
+.player.is-docked .player_note {
+  display: none;
+}
+
+@keyframes mini-in {
+  from { opacity: 0; transform: translateY(12px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 600px) {
+  :root { --mini-w: min(320px, calc(100vw - 24px)); --mini-foot: 60px; }
+  .mini_info strong { font-size: 15px; }
+  .mini_info span { font-size: 12.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mini,
+  .player.is-docked .player_stage { animation: none; }
+}

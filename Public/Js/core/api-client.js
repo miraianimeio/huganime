@@ -140,7 +140,7 @@ export const catalog = {
     if (animeDetailsCache.has(numericId)) {
       return animeDetailsCache.get(numericId);
     }
-    const sessionKey = `anime_details_browser_anilist_v2_${numericId}`;
+    const sessionKey = `anime_details_browser_anilist_v3_${numericId}`;
     const cached = session.get(sessionKey) || persistentCache.get(sessionKey);
     if (cached?.data) {
       animeDetailsCache.set(numericId, cached.data);

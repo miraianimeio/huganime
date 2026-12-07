@@ -4,15 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Watch | HugAnime</title>
-  <link rel="icon" type="image/png" href="/Assets/favicon-frieren.png?v=2">
-  <link rel="stylesheet" href="/Css/navbar.css">
-  <link rel="stylesheet" href="/Css/watch.css">
-  <link rel="stylesheet" href="/Css/nav-links.css">
-  <link rel="stylesheet" href="/Css/scrollbar.css">
+  <link rel="icon" type="image/png" href="/assets/favicon-frieren.png?v=2">
+  <link rel="stylesheet" href="/css/navbar.css">
+  <link rel="stylesheet" href="/css/watch.css">
+  <link rel="stylesheet" href="/css/nav-links.css">
+  <link rel="stylesheet" href="/css/scrollbar.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <script>try{var t=localStorage.getItem("huganime-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>try{var d=document.documentElement;if(d.dataset.theme==="custom"){var o=JSON.parse(localStorage.getItem("huganime-custom-theme")||"null");if(o){var k,n,s=d.style,l=document.querySelector('link[href$="nav-links.css"]');for(k in o.vars)s.setProperty(k,o.vars[k]);for(k in o.attrs)d.setAttribute(k,o.attrs[k]);if(l){n=document.createElement("link");n.rel="stylesheet";n.setAttribute("blocking","render");n.href=l.href.replace("nav-links.css","custom-theme.css");document.head.appendChild(n)}}}}catch(e){}</script>
   <script>try{if(localStorage.getItem("huganime-local-login-v1")||sessionStorage.getItem("huganime-local-login-v1"))document.documentElement.classList.add("acct-signed-in")}catch(e){}</script>
+  <link rel="stylesheet" href="/css/miniplayer.css">
 </head>
 <body>
   <div class="lights" id="lights" hidden></div>
@@ -194,7 +195,6 @@
       <div class="server-rows" id="server-rows"></div>
     </section>
 
-    <!-- next episode notice -->
     <div class="notice notice--alert" id="airing-notice" role="status" hidden>
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2m.995-14.901a1 1 0 1 0-1.99 0A5 5 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7 0-2.42-1.72-4.44-4.005-4.901"/></svg>
       <p id="airing-text"></p>
@@ -264,12 +264,13 @@
    </div>
   </main>
 
-  <script src="/Js/title-lang.js"></script>
-  <script src="/Js/navbar.js"></script>
-  <script src="/Js/auth-modal.js"></script>
-  <script src="/Js/search.js"></script>
-  <script src="/Js/slidebar.js"></script>
-  <script type="module" src="/Js/watch.js"></script>
-  <script type="module" src="/Js/comments.js"></script>
+  <script src="/js/features/title-lang.js"></script>
+  <script src="/js/features/navbar.js"></script>
+  <script src="/js/features/miniplayer.js" defer></script>
+  <script src="/js/features/auth-modal.js"></script>
+  <script src="/js/features/search.js"></script>
+  <script src="/js/features/slidebar.js"></script>
+  <script type="module" src="/js/pages/watch.js"></script>
+  <script type="module" src="/js/pages/comments.js"></script>
 </body>
 </html>

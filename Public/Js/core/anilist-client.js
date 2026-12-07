@@ -1,6 +1,3 @@
-// AniList data source used by api-client.js (it imports this file as `anilist`).
-// Only anime(id) is needed by the watch page; the other catalog calls in api-client.js are not used here.
-
 const API = "https://graphql.anilist.co";
 
 const QUERY = `
@@ -32,7 +29,7 @@ const QUERY = `
       streamingEpisodes { title thumbnail }
       airingSchedule(perPage: 100) { nodes { episode airingAt } }
       trailer { id site }
-      relations { edges { relationType(version: 2) node { id type format seasonYear startDate { year } averageScore title { romaji english } coverImage { large medium } } } }
+      relations { edges { relationType(version: 2) node { id type format episodes description genres bannerImage seasonYear startDate { year month day } averageScore title { romaji english } coverImage { large medium } } } }
       recommendations(perPage: 8, sort: RATING_DESC) { nodes { mediaRecommendation { id type format seasonYear startDate { year } averageScore title { romaji english } coverImage { large medium } } } }
     }
   }`;
@@ -76,14 +73,23 @@ async function query(variables) {
   throw httpError("Too many requests", 429);
 }
 
-// Small card shape used by the Related / Recommended lists on the watch page.
+function shortText(text, max = 140) {
+  const clean = cleanText(text).replace(/\s+/g, " ");
+  return clean.length > max ? clean.slice(0, max).replace(/\s+\S*$/, "") + "\u2026" : clean;
+}
+
 function card(n, relation = "") {
   return {
     id: n.id,
     title: window.HugTitle.pick(n.title),
     cover: n.coverImage?.large || n.coverImage?.medium || "",
+    banner: n.bannerImage || "",
     format: FORMATS[n.format] || n.format || "",
     year: n.seasonYear || n.startDate?.year || null,
+    startDate: n.startDate?.year ? n.startDate : null,
+    episodes: n.episodes || null,
+    genre: n.genres?.[0] || "",
+    summary: n.description ? shortText(n.description) : "",
     score: n.averageScore ? n.averageScore / 10 : null,
     relation: relation ? relation.replace(/_/g, " ").toLowerCase() : ""
   };
@@ -108,7 +114,6 @@ function normalize(m) {
     format: FORMATS[m.format] || m.format || "",
     status: m.status || "",
     episodes: m.episodes || null,
-    // episodes that are out right now (not the planned total)
     availableEpisodes:
       m.status === "RELEASING" ? (next ? next.episode - 1 : null)
         : m.status === "NOT_YET_RELEASED" ? 0

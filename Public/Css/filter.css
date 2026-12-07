@@ -1,5 +1,3 @@
-/* Browse / search results page: Huganime dark theme.
-   Accent colour comes from navbar.css and follows the Theme switcher in the side menu. */
 :root {
   --bg: #000000;
   --panel: #000000;
@@ -60,7 +58,6 @@ a {
   padding: 28px 0 64px;
 }
 
-/* ---------- two-column frame: [title | side heading] then [main | sidebar] ---------- */
 .browse {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
@@ -109,7 +106,6 @@ a {
   min-width: 0;
 }
 
-/* ---------- filter form ---------- */
 .filters {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -227,7 +223,6 @@ a {
   color: var(--accent);
 }
 
-/* ---------- layout toggle ---------- */
 .results_bar {
   display: flex;
   align-items: center;
@@ -269,7 +264,6 @@ a {
   color: var(--accent);
 }
 
-/* ---------- grid ---------- */
 .grid {
   display: grid;
   gap: 18px 14px;
@@ -290,7 +284,6 @@ a {
   gap: 10px;
 }
 
-/* the shared .anime-card (anime-card.css) fills its grid column here instead of using the row's fixed width */
 .grid .anime-card {
   width: auto;
   min-width: 0;
@@ -302,7 +295,6 @@ a {
   flex: none;
 }
 
-/* "list" layout: the same card, poster on the left and the title beside it */
 .grid--list .anime-card_link {
   display: grid;
   grid-template-columns: 90px minmax(0, 1fr);
@@ -325,7 +317,6 @@ a {
   display: none;
 }
 
-/* skeleton cards reuse home's .anime-card--skeleton look */
 .grid .anime-card--skeleton {
   pointer-events: none;
 }
@@ -339,7 +330,6 @@ a {
   display: none;
 }
 
-/* ---------- pagination ---------- */
 .pager {
   display: flex;
   flex-wrap: wrap;
@@ -388,7 +378,6 @@ a {
   text-align: center;
 }
 
-/* ---------- sidebar: top rated ---------- */
 .top_list {
   display: grid;
   gap: 10px;
@@ -488,7 +477,6 @@ a {
   animation: shimmer 1.3s linear infinite;
 }
 
-/* ---------- tablets and phones ---------- */
 @media (max-width: 1200px) {
   .filters {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -500,7 +488,6 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* single column: title, filters + results, then the ranking underneath */
   .side_head {
     margin: 36px 0 14px;
     order: 3;
@@ -571,12 +558,10 @@ a {
   }
 }
 
-/* ---------- Updated view (/updated) ---------- */
 .filters[hidden] {
   display: none;
 }
 
-/* "Episode 12 · 2h ago" under the title of a card */
 .anime-card_update {
   display: block;
   margin-top: 4px;

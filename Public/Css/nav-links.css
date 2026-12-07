@@ -1,6 +1,3 @@
-/* Top-bar shortcuts: Recent, My List, Schedule (calendar), Random (shuffle) and the EN / JP switch.
-   Loaded after navbar.css / home.css / watch.css on every page. Same font as the rest of the site. */
-
 .nav-links {
   display: flex;
   flex: 0 0 auto;
@@ -73,7 +70,6 @@
 
 .nav-link[aria-current="page"] i { color: var(--accent); }
 
-/* EN / JP switch (same buttons the side menu uses, so both stay in sync) */
 .nav-lang {
   display: flex;
   gap: 2px;
@@ -111,24 +107,20 @@
   background: var(--accent);
 }
 
-/* side-menu copies of Recent / My List / Schedule / Random: only needed on phones, where the top bar has no room */
 .nav-drawer-link--mobile { display: none; }
 
-/* medium screens: icons only for the text links */
 @media (max-width: 1180px) {
   .nav-link span { display: none; }
   .nav-link { width: 36px; justify-content: center; padding: 0; }
   .nav-links { margin-left: 10px; }
 }
 
-/* small screens: shortcuts live in the side menu */
 @media (max-width: 640px) {
   .nav-links { margin-left: 0; order: 2; }
   .nav-links > * { display: none; }
   .nav-drawer-link--mobile { display: flex; }
 }
 
-/* hamburger: a visible rounded button so the menu is easy to spot on every page */
 .nav-icon-button.menu-toggle {
   width: 40px;
   height: 40px;

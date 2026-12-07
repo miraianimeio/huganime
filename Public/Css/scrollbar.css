@@ -1,14 +1,8 @@
-/* Page (vertical) scrollbar for home.html, all-anime-index.html and watch.html.
-   Dark thin bar on the right; the thumb lights up in the theme accent on hover / drag.
-   The accent follows the Theme switcher in the side menu. */
-
-/* Firefox and any browser that only knows the standard properties */
 html {
   scrollbar-color: rgb(var(--accent-rgb, 78 217 255) / 60%) transparent;
   scrollbar-width: thin;
 }
 
-/* Chrome, Edge, Safari: use the pseudo-elements below instead (so hover colour works) */
 @supports selector(::-webkit-scrollbar) {
   html {
     scrollbar-color: auto;
@@ -44,8 +38,6 @@ html::-webkit-scrollbar-corner {
   background: transparent;
 }
 
-/* Phones: no blue flash / box when tapping links, cards and buttons.
-   (this file is loaded on every page, so the rule lives here; the property is inherited, `*` also covers elements that set their own) */
 html,
 * {
   -webkit-tap-highlight-color: transparent;

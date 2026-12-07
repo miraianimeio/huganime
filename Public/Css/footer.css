@@ -1,11 +1,6 @@
-/* =====================================================
-   HugAnime footer: logo + Join now, help links,
-   copyright and disclaimer over the Frieren background
-   ===================================================== */
 .hug-footer {
-  /* every colour below comes from the active theme: --accent is switched by the side-menu swatches */
   --hf-accent: var(--accent, #4ed9ff);
-  --hf-bg: #000000; /* same as the page, so the footer blends in (the Custom Theme sets it to its own background below) */
+  --hf-bg: #000000;
   --hf-link: color-mix(in srgb, var(--hf-accent) 14%, #cfd6df);
   --hf-hover: color-mix(in srgb, var(--hf-accent) 40%, #fff);
   --hf-muted: color-mix(in srgb, var(--hf-accent) 22%, #77828f);
@@ -23,7 +18,6 @@
   color: var(--hf-muted);
 }
 
-/* the picture, pushed to the right like the reference, then darkened */
 .hug-footer::before {
   content: "";
   position: absolute;
@@ -33,8 +27,7 @@
   right: 0;
   z-index: -2;
   opacity: 0.55;
-  background: url("/Assets/footer-art.jpg") 50% 30% / cover no-repeat;
-  /* fades out on the left AND at the top, so the picture melts into the page instead of ending in a hard edge */
+  background: url("/assets/footer-art.jpg") 50% 30% / cover no-repeat;
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 34%), linear-gradient(to bottom, transparent 0, #000 38%);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(to right, transparent 0, #000 34%), linear-gradient(to bottom, transparent 0, #000 38%);
@@ -84,7 +77,6 @@
   text-decoration: none;
 }
 
-/* the pill itself no longer reacts to hover: only the Reddit / Discord icon under the mouse does */
 .hug-footer a.hug-footer_social {
   display: inline-flex;
   border-radius: 50%;
@@ -167,7 +159,6 @@
     padding: 32px 0 36px;
   }
 
-  /* smaller picture: the whole frame fits the footer height instead of a zoomed-in crop */
   .hug-footer::before {
     left: 0;
     right: 0;
@@ -198,7 +189,6 @@
   .hug-footer_note { margin-inline: auto; font-size: 0.78rem; }
 }
 
-/* "Custom Theme" (rainbow swatch): use the palette the person built instead of the accent tint */
 :root[data-theme="custom"] .hug-footer {
   --hf-accent: var(--ct-accent);
   --hf-bg: var(--ct-bg);
@@ -212,7 +202,6 @@
   --hf-pill-text: var(--ct-bg);
 }
 
-/* desktop / tablet: smaller, thinner contents (the phone layout keeps its own sizes above) */
 @media (min-width: 769px) {
   .hug-footer_inner { padding: 26px 0 30px; }
   .hug-footer_join { gap: 14px 16px; }
@@ -234,7 +223,6 @@
   .hug-footer_note { margin-top: 4px; font-size: 0.7rem; }
 }
 
-/* ---------- "Our Story" pop-up: same bottom sheet as the anime card modal (modal.css) ---------- */
 .story-overlay {
   position: fixed;
   inset: 0;
@@ -307,7 +295,6 @@
 .story-close:hover { background: #e74c3c; color: #fff; transform: scale(1.05); }
 .story-close:focus-visible { outline: 2px solid var(--accent, #4ed9ff); outline-offset: 2px; }
 
-/* the picture is shown whole and clear (no fade, nothing on top of it); the text sits underneath */
 .story-banner {
   flex-shrink: 0;
   width: 100%;
@@ -332,7 +319,6 @@
 }
 
 @media (max-width: 600px) {
-  /* white grip on a dark pill, so it can be seen on top of bright parts of the picture */
   .story-handle {
     display: block;
     position: absolute;

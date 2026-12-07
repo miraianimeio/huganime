@@ -74,7 +74,7 @@
 .auth-art {
   position: relative;
   min-width: 0;
-  overflow: visible;   /* desktop: the picture is only clipped by the dialog's own edge, so no cut line shows inside it */
+  overflow: visible;
   background: transparent;
   pointer-events: none;
 }
@@ -84,9 +84,6 @@
   z-index: 1;
 }
 
-/* The picture (Assets/auth-character.webp) is a finished cut-out and wider than the panel on purpose: at this width both
-   ears and the whole face fit with a small margin, she stands on the bottom edge, and only the far end of the long hair
-   runs off the left side. */
 .auth-character {
   position: absolute;
   right: -23%;
@@ -275,7 +272,6 @@
   clip-path: inset(50%);
 }
 
-/* desktop only: no outline, so the picture meets the card's edge without a line cutting through it */
 @media (min-width: 641px) {
   .auth-dialog {
     border-color: transparent;
@@ -283,8 +279,6 @@
 }
 
 @media (max-width: 640px) {
-  /* Phone layout, like anikoto's: a wide window, the title first, no picture band above it. The picture stays,
-     as a faint backdrop behind the form. Everything here is inside this query, so the desktop layout is untouched. */
   .auth-modal {
     padding: 6px;
   }

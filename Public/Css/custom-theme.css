@@ -1,14 +1,4 @@
-/* ==========================================================================
-   CUSTOM THEME
-   Part 1: page overrides. Only active while <html data-theme="custom"> (set by the rainbow swatch in the side menu).
-           The colours come from the --ct-* variables that Js/custom-theme.js writes onto <html>.
-   Part 2: the "Custom Theme" panel itself (.ctm-*).
-   ========================================================================== */
-
-/* ---------- 1. PAGE OVERRIDES ---------- */
-
 :root[data-theme="custom"] {
-  /* fallbacks (the real values are set inline on <html> by the theme script) */
   --ct-bg: #000000;
   --ct-bg-rgb: 0 0 0;
   --ct-card: #121314;
@@ -22,7 +12,6 @@
   --ct-trend: #121314;
   --ct-on-accent: #0b0b0d;
 
-  /* the tokens the watch / filter pages already use */
   --bg: var(--ct-bg);
   --panel: var(--ct-card);
   --panel-2: var(--ct-hover);
@@ -35,7 +24,6 @@
 
 :root[data-theme="custom"][data-ct-light] { color-scheme: light; }
 
-/* frosted glass: translucent surfaces over a soft glow */
 :root[data-theme="custom"][data-ct-glass] {
   --panel: color-mix(in srgb, var(--ct-card) 55%, transparent);
   --panel-2: color-mix(in srgb, var(--ct-hover) 60%, transparent);
@@ -53,7 +41,6 @@
   background-attachment: scroll;
 }
 
-/* font (only when the person picked one) */
 :root[data-theme="custom"][data-ct-font] body,
 :root[data-theme="custom"][data-ct-font] button,
 :root[data-theme="custom"][data-ct-font] input,
@@ -63,7 +50,6 @@
   font-family: var(--ct-font) !important;
 }
 
-/* ----- top bar ----- */
 :root[data-theme="custom"] .site-header {
   background: color-mix(in srgb, var(--ct-nav) 95%, transparent);
   border-bottom-color: var(--ct-border);
@@ -105,7 +91,6 @@
   background: color-mix(in srgb, var(--ct-accent) 26%, transparent);
 }
 
-/* ----- search ----- */
 :root[data-theme="custom"] .nav-search { background: var(--ct-card); border-color: var(--ct-border); }
 :root[data-theme="custom"] .nav-search input { color: var(--ct-text); }
 :root[data-theme="custom"] .nav-search input::placeholder,
@@ -129,7 +114,6 @@
 :root[data-theme="custom"] .search-hints { color: var(--ct-muted); background: var(--ct-hover); border-top-color: var(--ct-border); }
 :root[data-theme="custom"] .key { color: var(--ct-muted); background: var(--ct-hover); border-color: var(--ct-border); }
 
-/* ----- side menu ----- */
 :root[data-theme="custom"] .nav-drawer { background: var(--ct-nav); border-right-color: var(--ct-border); }
 :root[data-theme="custom"] .nav-drawer-header,
 :root[data-theme="custom"] .nav-drawer-settings { border-color: var(--ct-border); }
@@ -151,7 +135,6 @@
 :root[data-theme="custom"] .lang-option:hover { color: var(--ct-text); }
 :root[data-theme="custom"] .lang-option[aria-checked="true"] { color: var(--ct-bg); background: var(--ct-text); }
 
-/* ----- rows, cards, spotlight ----- */
 :root[data-theme="custom"] .row_title,
 :root[data-theme="custom"] .anime-card_title,
 :root[data-theme="custom"] .anime-card_link:hover .anime-card_title { color: var(--ct-text); }
@@ -171,13 +154,13 @@
   background-size: 200% 100%;
 }
 :root[data-theme="custom"] .spotlight { --sp-bg: var(--ct-bg-rgb); }
-:root[data-theme="custom"] .spotlight_btn { background: var(--ct-accent); color: var(--ct-on-accent); }
-:root[data-theme="custom"] .spotlight_btn:hover { background: var(--ct-accent-hover); }
+:root[data-theme="custom"] .spotlight_btn:not(.spotlight_btn--ghost) { background: var(--ct-accent); color: var(--ct-on-accent); }
+:root[data-theme="custom"] .spotlight_btn:not(.spotlight_btn--ghost):hover { background: var(--ct-accent-hover); }
+:root[data-theme="custom"][data-ct-light] .spotlight_meta-item { background: rgb(255 255 255 / 70%); }
 :root[data-theme="custom"][data-ct-light] .spotlight_title,
 :root[data-theme="custom"][data-ct-light] .spotlight_meta { color: var(--ct-text); }
 :root[data-theme="custom"][data-ct-light] .spotlight_desc { color: var(--ct-muted); }
 
-/* ----- Top anime + Upcoming (the "Trending bar") ----- */
 :root[data-theme="custom"] .top-anime_tabs { background: var(--ct-hover); }
 :root[data-theme="custom"] .top-anime_tab { color: var(--ct-muted); }
 :root[data-theme="custom"] .top-anime_tab:hover { color: var(--ct-text); }
@@ -214,7 +197,6 @@
   background: var(--ct-trend);
 }
 
-/* ----- footer ----- */
 :root[data-theme="custom"] .site-footer {
   border-top-color: var(--ct-border);
   background: linear-gradient(to bottom, color-mix(in srgb, var(--ct-text) 3%, transparent), transparent);
@@ -230,7 +212,6 @@
 :root[data-theme="custom"] .site-footer_top-btn { color: var(--ct-text); background: var(--ct-hover); border-color: var(--ct-border); }
 :root[data-theme="custom"] .site-footer_top-btn:hover { color: var(--ct-accent-hover); background: color-mix(in srgb, var(--ct-accent) 18%, transparent); }
 
-/* ----- Estimated Schedule block (home page) ----- */
 :root[data-theme="custom"] .hs_title,
 :root[data-theme="custom"] .hs_name { color: var(--ct-text); }
 :root[data-theme="custom"] .hs_now,
@@ -249,7 +230,6 @@
 :root[data-theme="custom"] .hs_item:focus-visible .hs_ep { color: var(--ct-on-accent); background: var(--ct-accent); }
 :root[data-theme="custom"] .hs_retry { color: var(--ct-on-accent); background: var(--ct-accent); }
 
-/* ----- anime details popup ----- */
 :root[data-theme="custom"] .anime-modal-card { background: var(--ct-bg); border-color: var(--ct-border); color: var(--ct-text); }
 :root[data-theme="custom"] .anime-modal-banner::after {
   background: linear-gradient(0deg, var(--ct-bg) 0%, color-mix(in srgb, var(--ct-bg) 30%, transparent) 70%, transparent 100%);
@@ -275,7 +255,6 @@
 :root[data-theme="custom"] .anime-modal-va-section,
 :root[data-theme="custom"] .anime-modal-similar-section { border-top-color: var(--ct-border); }
 
-/* ----- My List / Recent ----- */
 :root[data-theme="custom"] .lib {
   --lib-panel: var(--panel);
   --lib-panel-2: var(--panel-2);
@@ -297,7 +276,6 @@
 :root[data-theme="custom"] .lib_poster { background: var(--ct-hover); }
 :root[data-theme="custom"] .lib_sub { color: var(--ct-accent); }
 
-/* ----- Schedule page ----- */
 :root[data-theme="custom"] .sch {
   --sch-panel: var(--panel);
   --sch-panel-2: var(--panel-2);
@@ -325,7 +303,6 @@
 :root[data-theme="custom"] .sch_aired-toggle { color: var(--ct-muted); }
 :root[data-theme="custom"] .sch_genre { color: var(--ct-muted); background: var(--ct-hover); }
 
-/* ----- All Anime + Watch page (these already run on the --bg / --panel tokens) ----- */
 :root[data-theme="custom"] .pager_btn:hover:not(:disabled),
 :root[data-theme="custom"] .ep:hover { background: color-mix(in srgb, var(--ct-hover) 80%, var(--ct-text)); color: var(--ct-text); }
 :root[data-theme="custom"] .top_card:hover .top_name,
@@ -341,7 +318,6 @@
 :root[data-theme="custom"] .ep--rich[aria-current="true"] { background: var(--ct-hover); }
 :root[data-theme="custom"] .btn-reset:hover { color: var(--ct-accent-hover); }
 
-/* ----- frosted glass: keep blur confined to a few large surfaces ----- */
 :root[data-theme="custom"][data-ct-glass] .site-header,
 :root[data-theme="custom"][data-ct-glass] .nav-drawer,
 :root[data-theme="custom"][data-ct-glass] .search-panel-inner,
@@ -364,8 +340,6 @@
   }
 }
 
-
-/* ---------- 2. THE "CUSTOM THEME" PANEL ---------- */
 
 .ctm {
   --ctm-accent: #4ed9ff;
@@ -475,7 +449,6 @@
 .ctm_chip.is-active { color: #fff; border-color: var(--ctm-accent); background: color-mix(in srgb, var(--ctm-accent) 14%, transparent); }
 .ctm_dot { width: 16px; height: 16px; flex: none; border-radius: 50%; background: var(--dot); }
 
-/* live preview */
 .ctm_preview {
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 10%);

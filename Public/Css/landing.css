@@ -1,6 +1,3 @@
-/* Landing page (index.html): picture on top, one card with search + popular searches on the left, text on the right.
-   Flat colours only; the accent follows the theme chosen in the menu. */
-
 :root {
   color-scheme: dark;
   --accent: #4ed9ff;
@@ -31,26 +28,21 @@ body {
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
-/* ---------- picture ---------- */
-
-/* the picture fills the whole window and stays put while the page scrolls over it */
 body::before {
   content: "";
   position: fixed;
   z-index: -1;
   inset: 0;
   background-color: #2a2438;
-  background-image: url("/Assets/frierenfooter.jpg");
+  background-image: url("/assets/frierenfooter.jpg");
   background-position: center 25%;
   background-repeat: no-repeat;
   background-size: cover;
 }
 
 .lp-hero {
-  height: clamp(200px, 36vh, 400px);   /* just empty room so the card starts lower down and the picture shows above it */
+  height: clamp(200px, 36vh, 400px);
 }
-
-/* ---------- card ---------- */
 
 .lp-card {
   display: grid;
@@ -68,8 +60,6 @@ body::before {
 }
 
 .lp-text { padding: 36px 40px 44px; }
-
-/* ---------- logo (same as the navbar) ---------- */
 
 .brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
 .brand:hover { text-decoration: none; }
@@ -106,7 +96,7 @@ body::before {
   width: 56px;
   height: 56px;
   margin-right: -2px;
-  background: url("/Assets/logo-frieren.png") center / contain no-repeat;
+  background: url("/assets/logo-frieren.png") center / contain no-repeat;
 }
 
 .logo-anime::after {
@@ -117,12 +107,10 @@ body::before {
   top: -10px;
   width: 34px;
   height: 56px;
-  background: url("/Assets/logo-staff.png") center / contain no-repeat;
+  background: url("/assets/logo-staff.png") center / contain no-repeat;
   transform: translate(-50%, -50%) rotate(42deg);
   pointer-events: none;
 }
-
-/* ---------- search ---------- */
 
 .lp-search {
   position: relative;
@@ -167,8 +155,6 @@ body::before {
 }
 .lp-visit:hover { text-decoration: none; filter: brightness(1.08); }
 
-/* ---------- text ---------- */
-
 .lp-text h1 { margin: 0 0 8px; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
 .lp-text h2 { margin: 26px 0 6px; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
 .lp-text p { margin: 0 0 8px; color: #d4d4d8; }
@@ -176,8 +162,6 @@ body::before {
 .lp-text li { margin: 0 0 12px; color: #d4d4d8; }
 .lp-text li::before { content: "\2013\00a0"; color: var(--lp-muted); }
 .lp-text strong { color: #fff; }
-
-/* ---------- smaller screens ---------- */
 
 @media (max-width: 900px) {
   .lp-card { grid-template-columns: 1fr; width: min(100% - 24px, 720px); }
@@ -189,7 +173,7 @@ body::before {
 @media (max-width: 480px) {
   .lp-hero { height: 150px; }
   .logo-hug { font-size: 1.7rem; }
-  .brand::before { display: none; }   /* tight on phones, same as the navbar */
+  .brand::before { display: none; }
   .lp-text h1 { font-size: 1.4rem; }
   .lp-text h2 { font-size: 1.2rem; }
 }

@@ -105,8 +105,6 @@ a { color: inherit; }
   pointer-events: none;
 }
 
-.dt.is-live .dt_video iframe { pointer-events: auto; }
-
 .dt_hero::before,
 .dt_hero::after {
   content: "";
@@ -125,8 +123,6 @@ a { color: inherit; }
   background: linear-gradient(0deg, var(--bg) 0%, rgb(0 0 0 / 82%) 14%, rgb(0 0 0 / 0%) 55%);
 }
 
-.dt.is-live .dt_hero::before { opacity: 0.2; }
-
 .dt_wrap {
   position: relative;
   z-index: 3;
@@ -135,9 +131,6 @@ a { color: inherit; }
   padding-top: 28px;
 }
 
-.dt.is-live .dt_wrap { pointer-events: none; }
-
-.dt.is-live .dt_wrap :is(a, button, input, .dt_poster, .dt_ep) { pointer-events: auto; }
 
 .dt_back {
   display: grid;

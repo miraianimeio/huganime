@@ -9,10 +9,10 @@ import { createAutoSkipper, seekMessages, readPlayerTime } from "../features/aut
 import { MERGED_SEASONS, PART_TO_MAIN } from "../features/merged-seasons.js";
 
 const SERVER_LIST = [
-  { id: "s2", label: "VidStream-1" },
+  { id: "dghg", label: "Ani" },
   { id: "vs2", label: "VidStream-2" },
   { id: "vidplay", label: "Vidplay" },
-  { id: "dghg", label: "HD-1" }
+  { id: "s2", label: "Vidstream-1" }
 ];
 const AUTO_SELECT_SERVERS = SERVER_LIST.filter(({ id }) => id !== "dghg");
 
@@ -287,19 +287,45 @@ async function startPlayback({ forceTrailer = false } = {}) {
     }
   }
 
-  const frame = document.createElement("iframe");
-  frame.src = src;
-  frame.setAttribute("width", "100%");
-  frame.setAttribute("height", "100%");
-  frame.setAttribute("frameborder", "0");
-  frame.setAttribute("scrolling", "no");
-  frame.title = `${a?.displayTitle || "Anime"} - Episode ${state.currentEpisode}`;
-  frame.referrerPolicy = "origin";
-  frame.allow = "autoplay *; encrypted-media *; fullscreen *; picture-in-picture *";
-  frame.allowFullscreen = true;
-  frame.addEventListener("load", () => { if (currentFrame === frame) setLoading(false); });
-  els.stage.appendChild(frame);
-  setLoading(true);
+  const key = `${state.animeId}:${state.currentEpisode}`;
+  const reused = playingTrailer ? null : window.HugMini?.claim(src, key);
+  const frame = reused || document.createElement("iframe");
+  if (!reused) {
+    frame.src = src;
+    frame.setAttribute("width", "100%");
+    frame.setAttribute("height", "100%");
+    frame.setAttribute("frameborder", "0");
+    frame.setAttribute("scrolling", "no");
+    frame.title = `${a?.displayTitle || "Anime"} - Episode ${state.currentEpisode}`;
+    frame.referrerPolicy = "origin";
+    frame.allow = "autoplay *; encrypted-media *; fullscreen *; picture-in-picture *";
+    frame.allowFullscreen = true;
+    frame.addEventListener("load", () => { if (currentFrame === frame) setLoading(false); });
+  }
+  const hostMeta = {
+    id: state.animeId,
+    ep: state.currentEpisode,
+    lang: state.language,
+    title: a?.displayTitle,
+    poster: episodeThumb(state.currentEpisode) || a?.cover,
+    time: state.resumeTime || 0,
+    server: ctx.server,
+    malId: ctx.malId,
+    animeId: ctx.animeId,
+    total: state.totalEpisodes || 0,
+    titles: [a?.title?.english, a?.title?.romaji, a?.title?.native, ...(a?.synonyms || [])].filter(Boolean),
+    merged: !!mergedParts()
+  };
+  if (reused) {
+    state.resumeTime = 0;
+    setLoading(false);
+  } else if (!playingTrailer && window.HugMini) {
+    window.HugMini.mount(frame, hostMeta);
+    setLoading(true);
+  } else {
+    els.stage.appendChild(frame);
+    setLoading(true);
+  }
   currentFrame = frame;
 
   els.play.hidden = true;
@@ -311,22 +337,16 @@ async function startPlayback({ forceTrailer = false } = {}) {
     window.HugMini?.clear();
   } else {
     armAutoSkip(ctx.server);
-    window.HugMini?.publish({
-      id: state.animeId,
-      ep: state.currentEpisode,
-      lang: state.language,
-      title: a?.displayTitle,
-      poster: episodeThumb(state.currentEpisode) || a?.cover,
-      src,
-      time: state.resumeTime || 0
-    });
   }
   recordProgress();
 }
 
 export function refreshPlayer({ autostart = false, forceTrailer = false } = {}) {
+  const key = `${state.animeId}:${state.currentEpisode}`;
+  window.HugMini?.bind(els.stage, key);
+  const hosted = !forceTrailer && !!window.HugMini?.matches(key);
   teardownPlayer();
-  if (autostart || prefs.autoPlay || forceTrailer || noAvailableServers()) {
+  if (hosted || autostart || prefs.autoPlay || forceTrailer || noAvailableServers()) {
     startPlayback({ forceTrailer: forceTrailer || noAvailableServers() });
   }
 }

@@ -107,7 +107,7 @@
   background: var(--accent);
 }
 
-.nav-drawer-link--mobile { display: none; }
+.nav-drawer .nav-drawer-link--mobile { display: none; }
 
 @media (max-width: 1180px) {
   .nav-link span { display: none; }
@@ -118,7 +118,7 @@
 @media (max-width: 640px) {
   .nav-links { margin-left: 0; order: 2; }
   .nav-links > * { display: none; }
-  .nav-drawer-link--mobile { display: flex; }
+  .nav-drawer .nav-drawer-link--mobile { display: flex; }
 }
 
 .nav-icon-button.menu-toggle {

@@ -16,6 +16,7 @@
 <script>try{var d=document.documentElement;if(d.dataset.theme==="custom"){var o=JSON.parse(localStorage.getItem("huganime-custom-theme")||"null");if(o){var k,n,s=d.style,l=document.querySelector('link[href$="nav-links.css"]');for(k in o.vars)s.setProperty(k,o.vars[k]);for(k in o.attrs)d.setAttribute(k,o.attrs[k]);if(l){n=document.createElement("link");n.rel="stylesheet";n.setAttribute("blocking","render");n.href=l.href.replace("nav-links.css","custom-theme.css");document.head.appendChild(n)}}}}catch(e){}</script>
   <script>try{if(localStorage.getItem("huganime-local-login-v1")||sessionStorage.getItem("huganime-local-login-v1"))document.documentElement.classList.add("acct-signed-in")}catch(e){}</script>
   <link rel="stylesheet" href="/css/miniplayer.css">
+  <script src="/js/features/pjax.js"></script>
 </head>
 <body>
   <header class="site-header" id="page-top">
@@ -176,7 +177,7 @@
               <button class="dt_round" id="dt-share" type="button" aria-label="Share" title="Share"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i></button>
               <a class="dt_round dt_round--text" id="dt-al" href="#" target="_blank" rel="noopener" aria-label="Open on AniList" title="AniList" hidden>AL</a>
               <a class="dt_round dt_round--text" id="dt-mal" href="#" target="_blank" rel="noopener" aria-label="Open on MyAnimeList" title="MyAnimeList" hidden>MAL</a>
-              <button class="dt_round dt_sound" id="dt-sound" type="button" aria-pressed="false" aria-label="Use banner player controls" title="Banner player controls" hidden><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
+              <button class="dt_round dt_sound" id="dt-sound" type="button" aria-pressed="false" aria-label="Turn trailer sound on" title="Turn trailer sound on" hidden><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i></button>
             </div>
           </header>
 

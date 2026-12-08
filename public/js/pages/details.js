@@ -1,8 +1,6 @@
 import { catalog } from "../core/api-client.js";
 import { persistentCache } from "../core/storage.js";
 import { friendlyError, reportUiError } from "../core/errors.js";
-import { lookupEpisodeId } from "../core/server-check.js";
-import { buildEmbedUrl } from "../core/servers.js";
 import { MERGED_SEASONS } from "../features/merged-seasons.js";
 
 const $ = (id) => document.getElementById(id);
@@ -11,6 +9,7 @@ const LANG_KEY = "huganime-lang";
 const LOGO_KEY = "huganime-logos-v1";
 const LOGO_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const LOGO_HOST = /^https:\/\/image\.tmdb\.org\//;
+const SOUND_KEY = "huganime-trailer-sound";
 const ANIZIP = "https://api.ani.zip/mappings";
 const JIKAN = "https://api.jikan.moe/v4";
 const RANGE_SIZE = 50;
@@ -318,49 +317,43 @@ async function paintLogo() {
   img.src = url;
 }
 
-function languageOrder() {
-  let lang = "dub";
-  try { lang = localStorage.getItem(LANG_KEY) === "sub" ? "sub" : "dub"; } catch {  }
-  return lang;
-}
-
-function firstPart() {
-  const parts = MERGED_SEASONS[state.id]?.parts;
-  const part = parts?.[0];
-  return part ? { animeId: part.id, malId: part.malId } : { animeId: state.id, malId: state.anime.malId || "" };
-}
-
-function trailerUrl(trailer) {
+function trailerUrl(trailer, muted) {
   if (!trailer?.id || !/^[\w-]{3,40}$/.test(trailer.id)) return "";
   if (trailer.site === "youtube") {
     return "https://www.youtube-nocookie.com/embed/" + trailer.id +
       "?autoplay=1&mute=1&controls=0&loop=1&playlist=" + trailer.id +
-      "&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&fs=0";
+      "&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&fs=0&enablejsapi=1";
   }
   if (trailer.site === "dailymotion") {
     return "https://www.dailymotion.com/embed/video/" + trailer.id +
-      "?autoplay=1&mute=1&controls=0&queue-enable=false&ui-logo=0&sharing-enable=false";
+      "?autoplay=1&mute=" + (muted ? 1 : 0) + "&controls=0&queue-enable=false&ui-logo=0&sharing-enable=false";
   }
   return "";
 }
 
-async function episodeOneSource() {
-  const a = state.anime;
-  const part = firstPart();
-  const titles = [a.title?.english, a.title?.romaji, a.title?.native, ...a.synonyms];
-  const info = await lookupEpisodeId({ animeId: part.animeId, malId: part.malId, episode: 1, titles }).catch(() => null);
-  if (!info?.episodeId) return "";
-  let language = languageOrder();
-  if (language === "dub" && info.hasDub === false) language = "sub";
-  if (language === "sub" && info.hasSub === false && info.hasDub) language = "dub";
-  return buildEmbedUrl({ server: "vs2", language, episodeId: info.episodeId, autoSkip: 0, autoplay: 0 });
+let muted = true;
+
+function paintSound() {
+  els.sound.setAttribute("aria-pressed", String(!muted));
+  els.sound.querySelector("i").className = muted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
+  els.sound.title = muted ? "Turn trailer sound on" : "Turn trailer sound off";
+  els.sound.setAttribute("aria-label", els.sound.title);
+}
+
+function youtubeCommand(func, args = []) {
+  frame?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+}
+
+function applySound() {
+  if (!frame || state.anime?.trailer?.site !== "youtube") return;
+  frame.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*");
+  if (muted) youtubeCommand("mute");
+  else { youtubeCommand("unMute"); youtubeCommand("setVolume", [80]); }
 }
 
 let frame = null;
-let frameSrc = "";
 
 function mountFrame(src, title) {
-  frameSrc = src;
   frame = document.createElement("iframe");
   frame.title = title;
   frame.tabIndex = -1;
@@ -368,10 +361,14 @@ function mountFrame(src, title) {
   frame.setAttribute("frameborder", "0");
   frame.referrerPolicy = "origin";
   frame.allow = "autoplay *; encrypted-media *; fullscreen *; picture-in-picture *";
-  frame.addEventListener("load", () => els.video.classList.add("is-playing"));
+  frame.addEventListener("load", () => {
+    els.video.classList.add("is-playing");
+    if (!muted) setTimeout(applySound, 400);
+  });
   frame.src = src;
   els.video.replaceChildren(frame);
   els.sound.hidden = false;
+  paintSound();
 }
 
 function unmountFrame() {
@@ -385,19 +382,15 @@ function unmountFrame() {
 async function startBanner() {
   if (REDUCED || SAVE_DATA) return;
   const a = state.anime;
-  let src = "";
-  let title = `${a.displayTitle} - Episode 1`;
-  try { src = await episodeOneSource(); } catch {  }
-  if (!src) {
-    src = trailerUrl(a.trailer);
-    title = `${a.displayTitle} - Trailer`;
-  }
+  try { muted = !(localStorage.getItem(SOUND_KEY) === "on" && navigator.userActivation?.hasBeenActive); } catch {  }
+  const src = trailerUrl(a.trailer, muted);
+  const title = `${a.displayTitle} - Trailer`;
   if (!src) return;
   mountFrame(src, title);
 
   const hero = $("dt-hero");
   new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting && !frame) mountFrame(frameSrc, title);
+    if (entry.isIntersecting && !frame) mountFrame(trailerUrl(a.trailer, muted), title);
     else if (!entry.isIntersecting && frame) unmountFrame();
   }, { rootMargin: "80px" }).observe(hero);
 }
@@ -735,11 +728,12 @@ function bind() {
   });
 
   els.sound.addEventListener("click", () => {
-    const live = els.root.classList.toggle("is-live");
-    els.sound.setAttribute("aria-pressed", String(live));
-    els.sound.querySelector("i").className = live ? "fa-solid fa-hand-pointer" : "fa-solid fa-volume-high";
-    els.sound.title = live ? "Back to banner" : "Banner player controls";
-    els.sound.setAttribute("aria-label", els.sound.title);
+    muted = !muted;
+    try { localStorage.setItem(SOUND_KEY, muted ? "off" : "on"); } catch {  }
+    paintSound();
+    if (!frame) return;
+    if (state.anime?.trailer?.site === "youtube") applySound();
+    else mountFrame(trailerUrl(state.anime.trailer, muted), `${state.anime.displayTitle} - Trailer`);
   });
 
   els.find.addEventListener("input", () => {

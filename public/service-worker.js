@@ -1,4 +1,4 @@
-const VERSION = "huganime-v1";
+const VERSION = "huganime-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 

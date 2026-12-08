@@ -224,7 +224,7 @@
     });
     try {
       const id = await pickRandomAnimeId();
-      window.location.href = "/watch?id=" + encodeURIComponent(id) + "&ep=1";
+      window.HugNav ? HugNav.go("/watch?id=" + encodeURIComponent(id) + "&ep=1") : (window.location.href = "/watch?id=" + encodeURIComponent(id) + "&ep=1");
     } catch {
       randomButtons.forEach((button) => {
         button.disabled = false;

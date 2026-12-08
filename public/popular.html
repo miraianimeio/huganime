@@ -18,6 +18,7 @@
 <script>try{var d=document.documentElement;if(d.dataset.theme==="custom"){var o=JSON.parse(localStorage.getItem("huganime-custom-theme")||"null");if(o){var k,n,s=d.style,l=document.querySelector('link[href$="nav-links.css"]');for(k in o.vars)s.setProperty(k,o.vars[k]);for(k in o.attrs)d.setAttribute(k,o.attrs[k]);if(l){n=document.createElement("link");n.rel="stylesheet";n.setAttribute("blocking","render");n.href=l.href.replace("nav-links.css","custom-theme.css");document.head.appendChild(n)}}}}catch(e){}</script>
   <script>try{if(localStorage.getItem("huganime-local-login-v1")||sessionStorage.getItem("huganime-local-login-v1"))document.documentElement.classList.add("acct-signed-in")}catch(e){}</script>
   <link rel="stylesheet" href="/css/miniplayer.css">
+  <script src="/js/features/pjax.js"></script>
 </head>
 <body>
   <header class="site-header" id="page-top">

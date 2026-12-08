@@ -1,14 +1,12 @@
 export const SERVER_PROFILES = {
-  s2: {
-    label: "S-2",
-    host: "https://megaplay.buzz",
-    path: "/videojs/stream/s-2",
-    idField: "episodeId",
-    route: "episode-id",
-    lookup: true,
+ dghg: {
+    label: "DGHG",
+    host: "https://ani.pm",
+    path: "/embed/mal",
+    idField: "malId",
     params: {
-      sub: { base: {}, skip: {} },
-      dub: { base: {}, skip: {} }
+      sub: { base: { autostart: "false" }, skip: { autostart: "true" } },
+      dub: { base: { autoplay: "0" },      skip: { autoplay: "1" } }
     }
   },
   vs2: {
@@ -35,14 +33,16 @@ export const SERVER_PROFILES = {
       dub: { base: { autostart: "true" }, skip: { autostart: "true" } }
     }
   },
-  dghg: {
-    label: "DGHG",
-    host: "https://zokoanime.video",
-    path: "/stream/mal",
-    idField: "malId",
+ s2: {
+    label: "S-2",
+    host: "https://megaplay.buzz",
+    path: "/videojs/stream/s-2",
+    idField: "episodeId",
+    route: "episode-id",
+    lookup: true,
     params: {
-      sub: { base: { autostart: "false" }, skip: { autostart: "true" } },
-      dub: { base: { autoplay: "0" },      skip: { autoplay: "1" } }
+      sub: { base: {}, skip: {} },
+      dub: { base: {}, skip: {} }
     }
   }
 };

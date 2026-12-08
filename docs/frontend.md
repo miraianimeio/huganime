@@ -23,3 +23,10 @@ navbar, nav-links, home, details, footer, modal, anime-card, filter, watch, libr
 - Global `img{max-width:100%}` caps zoomed images; use `max-width:none`.
 - `:root` background covers `z-index:-1` pseudo-elements.
 - Offline sandbox tests: Font Awesome CDN icons and AniList do not load.
+
+## Soft navigation (PJAX)
+- `features/pjax.js` must stay the first script in `<head>` so its `addEventListener`/`setInterval` tracking sees every page script.
+- Persistent nodes carry `data-persist` (mini player host, progress bar). Everything else in `<body>` is replaced.
+- Page scripts must be re-runnable: classic scripts are IIFEs, no top-level `const/let`, no `DOMContentLoaded`-only init without a `readyState` check (the swap also dispatches synthetic `DOMContentLoaded`/`load`).
+- Only paths matching `INTERNAL` in pjax.js are soft-navigated; landing (`/`), TikTok, filter redirect and any page without the pjax script do a normal load.
+- Persistent scripts (pjax.js, miniplayer.js) are skipped when a page's script list is re-run.

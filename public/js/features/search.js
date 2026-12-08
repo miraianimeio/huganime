@@ -243,7 +243,7 @@
     const url = watchUrl(card);
     addHistory({ ...card, url });
     closePanel();
-    window.location.href = url;
+    if (window.HugNav) HugNav.go(url); else window.location.href = url;
   }
 
   async function fetchResults(q, signal) {
@@ -502,7 +502,7 @@
       const q = input.value.trim();
       if (!q) return;
       if (activeType === "anime") {
-        window.location.href = "/all-anime-index?keyword=" + encodeURIComponent(q);
+        if (window.HugNav) HugNav.go("/all-anime-index?keyword=" + encodeURIComponent(q)); else window.location.href = "/all-anime-index?keyword=" + encodeURIComponent(q);
       } else {
         const first = options()[0];
         if (first) first.click();

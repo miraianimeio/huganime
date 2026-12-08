@@ -9,10 +9,10 @@ import { createAutoSkipper, seekMessages, readPlayerTime } from "../features/aut
 import { MERGED_SEASONS, PART_TO_MAIN } from "../features/merged-seasons.js";
 
 const SERVER_LIST = [
-  { id: "dghg", label: "Ani" },
+  { id: "s2", label: "VidStream-1" },
   { id: "vs2", label: "VidStream-2" },
   { id: "vidplay", label: "Vidplay" },
-  { id: "s2", label: "Vidstream-1" }
+  { id: "dghg", label: "HD-1" }
 ];
 const AUTO_SELECT_SERVERS = SERVER_LIST.filter(({ id }) => id !== "dghg");
 

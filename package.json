@@ -1,0 +1,19 @@
+{
+  "name": "huganime",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HugAnime site + server availability check",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "check": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "compression": "^1.8.1",
+    "express": "^4.21.2"
+  }
+}

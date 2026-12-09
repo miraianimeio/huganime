@@ -6,23 +6,25 @@ import { saveWatchHistoryEntry, getWatchHistory } from "../features/history.js";
 import { checkAvailability, lookupEpisodeId } from "../core/server-check.js";
 import { buildEmbedUrl } from "../core/servers.js";
 import { createAutoSkipper, seekMessages, readPlayerTime } from "../features/autoskip.js";
+import { isAniMessage, isAniFrame, aniConfigure, readAni } from "../core/anipm.js";
 import { MERGED_SEASONS, PART_TO_MAIN } from "../features/merged-seasons.js";
 
 const SERVER_LIST = [
   { id: "s2", label: "VidStream-1" },
   { id: "vs2", label: "VidStream-2" },
   { id: "vidplay", label: "Vidplay" },
-  { id: "dghg", label: "HD-1" }
+  { id: "ani", label: "Ani" }
 ];
-const AUTO_SELECT_SERVERS = SERVER_LIST.filter(({ id }) => id !== "dghg");
+const AUTO_SELECT_SERVERS = SERVER_LIST.filter(({ id }) => id !== "ani");
 
 const LOOKUP_SERVERS = new Set(["s2", "vs2", "vidplay"]);
+const ALWAYS_LISTED = new Set(["ani"]);
 
-const SKIP_SERVERS = new Set(["dghg", "s2", "vs2", "vidplay"]);
+const SKIP_SERVERS = new Set(["s2", "vs2", "vidplay"]);
 
 const SERVER_EMBEDS = {
   datsav: (ctx) => buildEmbedUrl({ ...ctx, server: "datsav" }),
-  dghg:   (ctx) => buildEmbedUrl({ ...ctx, server: "dghg" }),
+  ani:    (ctx) => buildEmbedUrl({ ...ctx, server: "ani" }),
   s2:     (ctx) => buildEmbedUrl({ ...ctx, server: "s2" }),
   vs2:    (ctx) => buildEmbedUrl({ ...ctx, server: "vs2" }),
   vidplay:(ctx) => buildEmbedUrl({ ...ctx, server: "vidplay" })
@@ -53,7 +55,7 @@ export const state = {
   rangeStart: 1
 };
 
-const prefs = { autoPlay: false, autoNext: true, autoSkip: false, compact: false, ...readJson(PREFS_KEY, {}) };
+const prefs = { autoPlay: true, autoNext: true, autoSkip: false, compact: false, ...readJson(PREFS_KEY, {}) };
 const savePrefs = () => writeJson(PREFS_KEY, prefs);
 let lastHistoryWrite = 0;
 
@@ -300,7 +302,10 @@ async function startPlayback({ forceTrailer = false } = {}) {
     frame.referrerPolicy = "origin";
     frame.allow = "autoplay *; encrypted-media *; fullscreen *; picture-in-picture *";
     frame.allowFullscreen = true;
-    frame.addEventListener("load", () => { if (currentFrame === frame) setLoading(false); });
+    frame.addEventListener("load", () => {
+      if (currentFrame === frame) setLoading(false);
+      if (isAniFrame(frame)) aniConfigure(frame, { autoSkip: prefs.autoSkip, resume: state.resumeTime });
+    });
   }
   const hostMeta = {
     id: state.animeId,
@@ -522,6 +527,18 @@ window.addEventListener("message", (event) => {
   if (!currentFrame || event.source !== currentFrame.contentWindow) return;
   let data = event.data;
   if (typeof data === "string") { try { data = JSON.parse(data); } catch { return; } }
+  if (isAniMessage(event)) {
+    const ani = readAni(data);
+    if (ani.ready) aniConfigure(currentFrame, { autoSkip: prefs.autoSkip, resume: state.resumeTime });
+    if (ani.tick) {
+      if (state.resumeTime > 0) state.resumeTime = 0;
+      recordProgress(ani.tick);
+    }
+    if (ani.ended && prefs.autoNext && state.currentEpisode < state.totalEpisodes) {
+      goToEpisode(state.currentEpisode + 1, { autostart: true });
+    }
+    return;
+  }
   const tick = readPlayerTime(data);
   if (tick) {
     let progress = tick;
@@ -547,6 +564,7 @@ function serverUsable(serverId, language) {
   const values = Object.values(state.availability);
   const answer = state.availability[`${serverId}:${language}`];
   if (answer === false) return false;
+  if (ALWAYS_LISTED.has(serverId)) return true;
   if (!values.some((v) => v === true)) return true;
   return answer === true;
 }
@@ -659,6 +677,7 @@ function reconcileServerSelection(final = false) {
   }
 
   if (serverUsable(state.activeServer, state.language)) return;
+  if (!final && state.playing && currentFrame) return;
 
   const order = [state.language, state.language === "sub" ? "dub" : "sub"];
   const confirmed = (id, language) => state.availability[`${id}:${language}`] === true;
@@ -698,13 +717,13 @@ const validServer = (language, id) =>
 
 function restoreServer() {
   const saved = getWatchHistory().find((item) => String(item.id) === String(state.animeId));
-  if (saved && saved.server !== "dghg" && validServer(saved.language, saved.server)) {
+  if (saved && saved.server !== "ani" && validServer(saved.language, saved.server)) {
     state.language = saved.language;
     state.activeServer = saved.server;
     return;
   }
   const [language, id] = String(readString(STORAGE_KEYS.selectedServer, "") || "").split(":");
-  if (id !== "dghg" && validServer(language, id)) {
+  if (id !== "ani" && validServer(language, id)) {
     state.language = language;
     state.activeServer = id;
   }
@@ -1221,6 +1240,7 @@ function bindControls() {
       savePrefs();
       paintToggles();
       if (btn.dataset.pref === "autoSkip") {
+        if (isAniFrame(currentFrame)) aniConfigure(currentFrame, { autoSkip: prefs.autoSkip });
         if (prefs.autoSkip && state.playing && currentFrame) armAutoSkip(state.activeServer); else autoSkipper.stop();
       }
     });

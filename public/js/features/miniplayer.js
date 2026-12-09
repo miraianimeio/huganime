@@ -17,7 +17,7 @@
   var timer = 0;
   var PREFS_KEY = "huganime_player_prefs";
   var LOOKUP = { s2: 1, vs2: 1, vidplay: 1 };
-  var SKIP = { dghg: 1, s2: 1, vs2: 1, vidplay: 1 };
+  var SKIP = { s2: 1, vs2: 1, vidplay: 1 };
   var skipper = null;
   var skipperLoading = null;
   var nextToken = 0;
@@ -226,6 +226,8 @@
     return !!(meta && !(bound && bound.key === meta.key));
   }
 
+  var ani = null;
+
   function makeFrame(src, m) {
     var f = document.createElement("iframe");
     f.src = src;
@@ -235,7 +237,16 @@
     f.referrerPolicy = "origin";
     f.allow = "autoplay *; encrypted-media *; fullscreen *; picture-in-picture *";
     f.allowFullscreen = true;
+    f.addEventListener("load", function () { aniSetup(f); });
     return f;
+  }
+
+  function aniSetup(f, resume) {
+    if (!f || !f.src || f.src.indexOf("https://ani.pm/") !== 0) return;
+    import("/js/core/anipm.js").then(function (mod) {
+      ani = mod;
+      if (frame === f) mod.aniConfigure(f, { autoSkip: prefs().autoSkip, resume: resume || 0 });
+    }).catch(function () {});
   }
 
   function nextEpisode() {
@@ -293,6 +304,16 @@
     if (!frame || event.source !== frame.contentWindow) return;
     var data = event.data;
     if (typeof data === "string") { try { data = JSON.parse(data); } catch (e) { return; } }
+    if (ani && ani.isAniMessage(event)) {
+      var a = ani.readAni(data);
+      if (a.ready) ani.aniConfigure(frame, { autoSkip: prefs().autoSkip, resume: resumeAt });
+      if (a.tick) {
+        resumeAt = 0;
+        tick(a.tick.time, a.tick.duration);
+      }
+      if (a.ended && controlsHere() && prefs().autoNext !== false) nextEpisode();
+      return;
+    }
     var t = readTick(data);
     if (t) {
       if (resumeAt > 0) {

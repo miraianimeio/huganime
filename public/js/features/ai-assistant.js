@@ -35,7 +35,7 @@
     },
     {
       q: "The video won\u2019t play. What should I do?",
-      text: "The video won\u2019t play. What should I do? Try another server under the player (HD-1, S-2, Vidplay, etc.). Servers that don\u2019t have your episode are hidden automatically, so any server you can see should work. If S-2 shows a trailer, give it a few minutes and try again.",
+      text: "The video won\u2019t play. What should I do? Try another server under the player (Ani, S-2, Vidplay, etc.). Servers that don\u2019t have your episode are hidden automatically, so any server you can see should work. If S-2 shows a trailer, give it a few minutes and try again.",
       src: "video-wont-play.mp3",
       w: [[0.19,0.51],[0.51,1.17],[1.17,1.5],[1.5,1.82],[2.42,2.71],[2.71,3.01],[3.01,3.31],[3.31,3.6],[4.19,4.54],[4.54,5.58],[5.58,6.28],[6.62,7.26],[7.26,7.58],[7.86,8.33],[8.64,9.51],[9.79,10.21],[10.21,10.63],[10.63,10.84],[11.53,11.91],[11.91,12.1],[12.1,12.29],[12.29,12.48],[12.48,12.68],[12.68,13.44],[13.78,14.0],[14.0,14.45],[14.45,15.57],[16.18,16.51],[16.51,17.16],[17.16,17.82],[17.82,18.15],[18.15,18.48],[18.48,18.8],[18.8,19.13],[19.13,19.46],[19.46,19.79],[20.2,20.8],[20.8,21.1],[21.1,21.4],[21.4,22.0],[22.0,22.3],[22.3,22.6],[23.01,23.32],[23.32,23.63],[23.63,24.25],[24.25,24.56],[24.56,24.87],[24.87,25.48]],
     },

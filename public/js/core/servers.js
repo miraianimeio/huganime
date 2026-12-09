@@ -35,14 +35,15 @@ export const SERVER_PROFILES = {
       dub: { base: { autostart: "true" }, skip: { autostart: "true" } }
     }
   },
-  dghg: {
-    label: "DGHG",
+  ani: {
+    label: "Ani",
     host: "https://ani.pm",
-    path: "/embed/mal",
-    idField: "malId",
+    path: "/embed/ani",
+    idField: "animeId",
+    skipProbe: true,
     params: {
-      sub: { base: { autostart: "false" }, skip: { autostart: "true" } },
-      dub: { base: { autoplay: "0" },      skip: { autoplay: "1" } }
+      sub: { base: {}, skip: {} },
+      dub: { base: {}, skip: {} }
     }
   }
 };

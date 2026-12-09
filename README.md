@@ -25,8 +25,9 @@ All three use the same Anikoto episode id (the `/s2-episode` lookup above) and o
 - VidStream-1: `https://megaplay.buzz/videojs/stream/s-2/{episodeId}/{sub|dub}`
 - VidStream-2: `https://megaplay.buzz/stream/s-2/{episodeId}/{sub|dub}?autostart=true`
 - Vidplay: `https://vidtube.site/stream/s-2/{episodeId}/{sub|dub}?autostart=true`
+- Ani: `https://ani.pm/embed/ani/{anilistId}/{episode}/{sub|dub}` (manual pick only, no Auto Skip / Auto Next yet)
 
-## Auto Skip (HD-1 and S-2)
+## Auto Skip (S-2 servers)
 Turn on **Auto Skip** under the player. It uses the free AniSkip database (the server fetches it through `/skip-times`, see `aniskip.js`)
 and the playback time that the MegaPlay player reports to the page (`public/js/features/autoskip.js`).
 - **Ending:** when it starts, the next episode plays (if only a short scene follows it).
@@ -51,7 +52,7 @@ Anikoto is rate limited, so lookups go through one slow queue and are cached on 
 ## Status page
 The footer's **Status** link opens `/status` (always without `.html`; `/status.html` redirects to it).
 `npm start` also runs the checks behind it (`server/lib/status.js`, shown through `GET /status-data`), every 2 minutes (`STATUS_INTERVAL_MS`, minimum 30000).
-- **Servers:** VidStream-1, VidStream-2, Vidplay and HD-1 with their ping. A server is *operational* when the host it plays from answers
+- **Servers:** VidStream-1, VidStream-2, Vidplay and Ani with their ping. A server is *operational* when the host it plays from answers
   (and, for the three that need it, the Anikoto episode lookup too). Select one to see its ping, 30-day uptime, player address and what it depends on.
 - **Website:** the site's own pages (Home, All Anime, Watch, Schedule, Recent, My List, asked from the server like a visitor) plus AniList's data and image hosts.
 - **AI:** the home-page assistant. It has no AI service behind it (it plays prepared answers), so this checks that `ai-assistant.js`, `ai-assistant.css` and

@@ -16,7 +16,7 @@ export async function probeServer(server, language, ids, episode, { pages = fals
   const profile = SERVER_PROFILES[server];
   if (!profile) return false;
 
-  if (profile.lookup) return null;
+  if (profile.lookup || profile.skipProbe) return null;
 
   const id = ids[profile.idField];
   if (!id) return false;

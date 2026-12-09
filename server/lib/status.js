@@ -104,6 +104,13 @@ const CHECKS = [
     }
   },
   {
+    id: "anipm", group: "outside", name: "ANI.PM",
+    async probe() {
+      const r = await ping("https://ani.pm/");
+      return { ...r, ok: r.status < 500, note: httpNote(r) };
+    }
+  },
+  {
     id: "aniskip", group: "outside", name: "AniSkip",
     async probe() {
       const r = await ping(`${ANISKIP_API}/v2/skip-times/1/1?types[]=op&episodeLength=0`, { headers: { Accept: "application/json" } });
@@ -112,7 +119,7 @@ const CHECKS = [
   }
 ];
 
-const OUTSIDE_IDS = ["anilist-api", "anilist-images", "anikoto", "megaplay", "vidtube", "aniskip"];
+const OUTSIDE_IDS = ["anilist-api", "anilist-images", "anikoto", "megaplay", "vidtube", "anipm", "aniskip"];
 
 async function check(def) {
   try {
@@ -132,8 +139,8 @@ const SERVERS = [
     description: "A second MegaPlay player with a different interface. Use it when VidStream-1 is slow or an episode won't start. Sub and dub, Auto Skip, and the same episode lookup." },
   { id: "vidplay", name: "Vidplay", provider: "VidTube", hostCheck: "vidtube",
     description: "A player hosted by VidTube, so it keeps working when MegaPlay has a problem. Sub and dub, Auto Skip, and the same episode lookup." },
-  { id: "dghg", name: "HD-1", provider: "MegaPlay", hostCheck: "megaplay",
-    description: "A MegaPlay player that finds the episode by its AniList id, so it doesn't need the episode lookup. Sub and dub, with Auto Skip." }
+  { id: "ani", name: "Ani", provider: "ANI.PM", hostCheck: "anipm",
+    description: "The ANI.PM player. It finds the episode by its AniList id, so it doesn't need the episode lookup. Sub and dub." }
 ];
 
 const phrase = (note) =>

@@ -37,10 +37,10 @@ Server is ESM (`"type":"module"`). Front end: only `watch.js` is a `type="module
 
 ## Service worker (`public/service-worker.js`)
 Scope `/`, registered on load from `js/features/navbar.js`. Same-origin GET only; skips range requests, the JSON endpoints (`server-check`, `s2-episode`, `s2-debug`, `skip-times`, `status-data`, `dub-counts`) and itself.
-- Navigations: network first, cached copy when offline, `/home` as last fallback (cache `huganime-v2-pages`).
-- `.js` `.css` `.json`: network first, cache fallback.
+- Navigations: network first, cached copy when offline, `/home` as last fallback (cache `huganime-v3-pages`).
+- `.js` `.css` `.json`: stale-while-revalidate (cached copy now, refreshed in the background).
 - Images and fonts: cache first.
-- Precache list (`PRECACHE`): `/home`, core css, logos. Static cache `huganime-v2-static`.
+- Precache list (`PRECACHE`): `/home`, core css, logos. Static cache `huganime-v3-static`.
 - To force every visitor to drop old caches, bump `VERSION`. Cross-origin (AniList, covers) is never cached.
 
 ## Checks (`npm run check`, `scripts/check.mjs`)

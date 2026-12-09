@@ -346,12 +346,20 @@ async function startPlayback({ forceTrailer = false } = {}) {
   recordProgress();
 }
 
+function soundAutoplayAllowed() {
+  try {
+    if (typeof navigator.getAutoplayPolicy === "function") return navigator.getAutoplayPolicy("mediaelement") === "allowed";
+    if (navigator.userActivation) return navigator.userActivation.hasBeenActive;
+  } catch {}
+  return true;
+}
+
 export function refreshPlayer({ autostart = false, forceTrailer = false } = {}) {
   const key = `${state.animeId}:${state.currentEpisode}`;
   window.HugMini?.bind(els.stage, key);
   const hosted = !forceTrailer && !!window.HugMini?.matches(key);
   teardownPlayer();
-  if (hosted || autostart || prefs.autoPlay || forceTrailer || noAvailableServers()) {
+  if (hosted || autostart || (prefs.autoPlay && soundAutoplayAllowed()) || forceTrailer || noAvailableServers()) {
     startPlayback({ forceTrailer: forceTrailer || noAvailableServers() });
   }
 }

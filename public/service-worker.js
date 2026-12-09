@@ -1,4 +1,4 @@
-const VERSION = "huganime-v2";
+const VERSION = "huganime-v3";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 
@@ -51,6 +51,18 @@ function networkFirst(request, cacheName, fallbackUrl) {
     );
 }
 
+function staleWhileRevalidate(event, cacheName) {
+  const { request } = event;
+  const refresh = fetch(request, { cache: "no-cache" })
+    .then((response) => {
+      store(cacheName, request, response);
+      return response;
+    })
+    .catch(() => null);
+  event.waitUntil(refresh);
+  return caches.match(request).then((cached) => cached || refresh.then((response) => response || Response.error()));
+}
+
 function cacheFirst(request, cacheName) {
   return caches.match(request).then((cached) => {
     if (cached) return cached;
@@ -74,7 +86,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (CODE_EXT.test(url.pathname)) {
-    event.respondWith(networkFirst(request, STATIC_CACHE));
+    event.respondWith(staleWhileRevalidate(event, STATIC_CACHE));
     return;
   }
   if (STATIC_EXT.test(url.pathname)) {
